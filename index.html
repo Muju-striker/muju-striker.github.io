@@ -2355,7 +2355,7 @@ async function shot(side,a,d){
   reach*=1-(g.click?.02:.06)*(rd.fz||0);if(rd.mg)reach*=rd.mg===2?.6:.8;
   const side=g.gx<-.3?-1:g.gx>.3?1:0,kg=rd.kg;let rdr='';
   if(kg){if(side===-kg){reach*=rd.fz?(g.click?1:hs?.85:.8):g.click?.8:hs?.6:.52;rdr='win'}else if(side===kg){reach+=.12;rdr='lose'}else reach*=.85}else{if(side===0){reach+=.14;rdr='lose'}}
-  if(g.click)reach*=1.35;
+  if(g.click)reach*=1.25;
   const eaS=hs&&B.el&&!B.pvp?elAdv(hs.el,B.el):0;if(B.est&&B.est.frz>0)reach*=.85;if(eaS<0)reach=Math.max(reach*1.55,.68);else if(eaS>0)reach*=.82;
   reach=cl(reach,.08,eaS<0?.9:.75);
   const t1=T*.45,K={x:kg*(g.click&&rd.fz?.22:.5),y:.35};const step=(tx,ty,budget)=>{const dx=tx-K.x,dy=ty-K.y,d=Math.hypot(dx,dy);if(d>0){const m=Math.min(d,budget)/d;K.x+=dx*m;K.y+=dy*m}};
@@ -2447,7 +2447,7 @@ function swipeShot(keepHS,rd){rd=rd||{kg:0,tell:0};return new Promise(res=>{
   if(auto){g={gx:(R()-.5)*.6,gy:.25,gix:0,giy:.3,T:.95}}
   else{const s0=pts[0],e=pts[pts.length-1],len=Math.hypot(e.x-s0.x,e.y-s0.y),dur=Math.max(60,e.t-s0.t);
    if(len<6&&FINE()){const toG0=(x,y)=>[(x-x0)/(x1-x0)*2-1,(y1-y)/(y1-y0)];let[gx,gy]=toG0(e.x,e.y);const jit=(B.shaken?.18:0)+(B.m.glare?.12:0)+.18;gx+=(R()-.5)*jit*2;gy+=(R()-.5)*jit;
-    const v=rd.lock==='pk'?80:50;g={click:1,v,gx,gy,gix:gx,giy:gy,T:(rd.lock==='pk'?cl(1.05-v/420,.36,.95):1.25)*cl(1-(G.st.kick-eS('def'))*.006,.95,1.2)}}
+    const v=rd.lock==='pk'?80:50;g={click:1,v,gx,gy,gix:gx,giy:gy,T:(rd.lock==='pk'?cl(1.05-v/420,.36,.95):1)*cl(1-(G.st.kick-eS('def'))*.006,.95,1.2)}}
    else if(len<6){$('#swt').textContent='もっと大きくスワイプ！';pts=null;line.setAttribute('points','');return}
    else{
    const hy=y1-(y1-y0)*cl(.15+len/80,.1,1.25);
