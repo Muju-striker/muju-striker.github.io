@@ -923,7 +923,7 @@ function hum(r,back,ang,crop){
 
 /* ===== セーブ ===== */
 let G=null;const KEY='muju-striker-v1';
-function fixG(g){if(!g)return g;if(!g.staFix2&&g.st){g.staFix2=1;g.st.sta=Math.round(100+Math.max(0,g.st.sta-100)*.5)}if(!g.mSL){g.mSL=1;if(g.learn)g.learn=g.learn.map(k=>k==='SL'?'SY2':k);if(g.uses&&g.uses.HSL){g.uses.HSY2=g.uses.HSL;delete g.uses.HSL}if(g.deck&&g.deck.drib)g.deck.drib=g.deck.drib.map(k=>k==='SL'?'SY2':k)}if(g.coin==null)g.coin=300;if(g.skins){g.coin+=Math.max(0,g.skins.length-1)*60;delete g.skins;delete g.skin}if(!g.items)g.items=['hr_m','hr_f','tp_blue','sh_green','gd_green','bt_navy','ac_none','au_none'];if(!g.wear)g.wear=BASEWEAR(g.gender||'m');if(!g.wear.perf)g.wear.perf='pf_guts';if(!g.perfs)g.perfs=[g.wear.perf];if(g.free10==null)g.free10=1;if(g.gift2==null)g.gift2=g.free10>0?0:1;{const au=g.items.filter(k=>/^au_/.test(k)&&k!=='au_none');if(au.length){g.coin+=au.length*150;g.items=g.items.filter(k=>!au.includes(k))}g.wear.aura='au_none'}if(g.gender==='x'&&!g.items.includes('gx_other'))g.items.push('gx_other');for(const k in ITEMS){const it=ITEMS[k];if(((it.s==='skin'&&g.skin===it.v.c)||(it.s==='eye'&&g.eye===it.v.c))&&!g.items.includes(k))g.items.push(k)}if(!g.items.includes('pf_guts'))g.items.push('pf_guts');if(!g.wear.mgr)g.wear.mgr='mg_none';if(!g.items.includes('mg_none'))g.items.push('mg_none');
+function fixG(g){if(!g)return g;if(!g.staFix2&&g.st){g.staFix2=1;g.st.sta=Math.round(100+Math.max(0,g.st.sta-100)*.5)}if(!g.staFix3&&g.st){g.staFix3=1;g.st.sta=Math.round(100+Math.max(0,g.st.sta-100)*1.5)}if(!g.mSL){g.mSL=1;if(g.learn)g.learn=g.learn.map(k=>k==='SL'?'SY2':k);if(g.uses&&g.uses.HSL){g.uses.HSY2=g.uses.HSL;delete g.uses.HSL}if(g.deck&&g.deck.drib)g.deck.drib=g.deck.drib.map(k=>k==='SL'?'SY2':k)}if(g.coin==null)g.coin=300;if(g.skins){g.coin+=Math.max(0,g.skins.length-1)*60;delete g.skins;delete g.skin}if(!g.items)g.items=['hr_m','hr_f','tp_blue','sh_green','gd_green','bt_navy','ac_none','au_none'];if(!g.wear)g.wear=BASEWEAR(g.gender||'m');if(!g.wear.perf)g.wear.perf='pf_guts';if(!g.perfs)g.perfs=[g.wear.perf];if(g.free10==null)g.free10=1;if(g.gift2==null)g.gift2=g.free10>0?0:1;{const au=g.items.filter(k=>/^au_/.test(k)&&k!=='au_none');if(au.length){g.coin+=au.length*150;g.items=g.items.filter(k=>!au.includes(k))}g.wear.aura='au_none'}if(g.gender==='x'&&!g.items.includes('gx_other'))g.items.push('gx_other');for(const k in ITEMS){const it=ITEMS[k];if(((it.s==='skin'&&g.skin===it.v.c)||(it.s==='eye'&&g.eye===it.v.c))&&!g.items.includes(k))g.items.push(k)}if(!g.items.includes('pf_guts'))g.items.push('pf_guts');if(!g.wear.mgr)g.wear.mgr='mg_none';if(!g.items.includes('mg_none'))g.items.push('mg_none');
  if(!g.learn){g.learn=[];for(const k of GATED())if(gLv(k)<=g.lv)g.learn.push(k)}if(g.lpend==null)g.lpend=0;return g}
 const GATED=()=>['HEEL','CHARGE','BODY','SIM',...Object.keys(HS).filter(k=>HS[k].lv>1)];
 const gLv=k=>HS[k]?HS[k].lv:(ATK[k]&&ATK[k].lv)||(DEF[k]&&DEF[k].lv)||1;
@@ -1788,7 +1788,7 @@ function pvResolve(s0,pk){
 function pvNext(s){s.t++;s.sta.A=Math.min(100,s.sta.A+5);s.sta.B=Math.min(100,s.sta.B+5);if(s.t>30&&!s.sudden){if(s.sc.A!==s.sc.B){s.over=s.sc.A>s.sc.B?'A':'B'}else{s.sudden=true;s.msg+='　延長戦へ！'}}return s}
 
 /* ===== 経験値 ===== */
-function addExp(n){const ups=[];G.exp+=n;while(G.exp>=need(G.lv)){G.exp-=need(G.lv);G.lv++;G.st.spd++;G.st.kick++;G.st.def++;G.st.sta+=2;G.st.men++;G.bonus++;ups.push(G.lv)}return ups}
+function addExp(n){const ups=[];G.exp+=n;while(G.exp>=need(G.lv)){G.exp-=need(G.lv);G.lv++;G.st.spd++;G.st.kick++;G.st.def++;G.st.sta+=3;G.st.men++;G.bonus++;ups.push(G.lv)}return ups}
 function newSkills(win){return win&&pool().length?['勝利ボーナス！ 技を1つ選んで覚えられる']:[];}
 function newSkillsOld(ups){const a=[];for(const o of[ATK,DEF])for(const k in o)if(o[k].lv&&ups.includes(o[k].lv))a.push(String(o[k].n));for(const k in HS)if(ups.includes(HS[k].lv))a.push('必殺技「'+HS[k].n+'」');return a}
 const pool=()=>GATED().filter(k=>gLv(k)<=G.lv+6&&!G.learn.includes(k)&&!(HS[k]&&HS[k].req&&!G.cl[HS[k].req]));
@@ -1806,8 +1806,8 @@ function giftPick(){const gt=GATED(),cand=[];
   r.querySelectorAll('.lc').forEach(b=>b.onclick=()=>{const k=b.dataset.k,i=pick.indexOf(k);if(i>=0)pick.splice(i,1);else{if(pick.length>=2)pick.shift();pick.push(k)}sfx('tap');draw()});
   $('#gfOk').onclick=()=>{for(const k of pick){G.learn.push(k);const h=HS[k];if(h&&G.deck&&Array.isArray(G.deck[h.k])&&G.deck[h.k].length<DECKN)G.deck[h.k].push(k)}G.gift2=0;save();toast('「'+pick.map(k=>tInfo(k).n).join('」「')+'」を覚えた！');r.classList.remove('on');if($('#map').classList.contains('on'))renderMap()}};draw()}
 function bonusPick(){const r=$('#res');r.classList.add('on');
- $('#rBox').innerHTML=`<h2 class="dg" style="color:var(--p)">レベルアップ！</h2><p>ボーナスで伸ばす能力を選ぼう</p><div class="bonus">${[['spd','スピード +2'],['kick','キック +2'],['def','ディフェンス +2'],['sta','スタミナ +5'],['men','メンタル +2']].map(([k,t])=>`<button class="btn c" data-b="${k}">${t}</button>`).join('')}</div>`;
- r.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const k=b.dataset.b;G.st[k]+=k==='sta'?5:2;G.bonus--;save();if(G.bonus>0)bonusPick();else{r.classList.remove('on');renderMap()}})}
+ $('#rBox').innerHTML=`<h2 class="dg" style="color:var(--p)">レベルアップ！</h2><p>ボーナスで伸ばす能力を選ぼう</p><div class="bonus">${[['spd','スピード +2'],['kick','キック +2'],['def','ディフェンス +2'],['sta','スタミナ +8'],['men','メンタル +2']].map(([k,t])=>`<button class="btn c" data-b="${k}">${t}</button>`).join('')}</div>`;
+ r.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const k=b.dataset.b;G.st[k]+=k==='sta'?8:2;G.bonus--;save();if(G.bonus>0)bonusPick();else{r.classList.remove('on');renderMap()}})}
 
 /* ===== 授業 ===== */
 function startQuiz(k){
