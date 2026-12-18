@@ -521,8 +521,8 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3
 <div class="res" id="res"><div class="card rbox" id="rBox"></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="fbconfig.js?v=2"></script>
-<script src="fbroom.js?v=2"></script>
+<script src="fbconfig.js?v=3"></script>
+<script src="fbroom.js?v=3"></script>
 <script>
 {
 const $=s=>document.querySelector(s),R=Math.random,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),sleep=ms=>new Promise(r=>setTimeout(r,ms)),lerp=(a,b,t)=>a+(b-a)*t;
@@ -1671,7 +1671,7 @@ async function openPvp(){show('pvp');$('#pvLobby').hidden=false;$('#pvWait').hid
 async function pvEnter(code){
  try{PVP.nr=await PVP.room.join('pvp-'+code)}catch(e){toast('部屋に入れなかった');return}
  PVP.code=code;PVP.opp=null;PVP.st=null;PVP.my=null;PVP.seen=-1;$('#pvLobby').hidden=true;$('#pvWait').hidden=false;$('#pvShow').textContent=code;$('#pvLink').value=pvUrl(code);try{location.hash='pvp-'+code}catch(e){}
- await PVP.nr.presence({v:1,p:pvProf(),pick:null,st:null}).catch(()=>{});
+ await PVP.nr.presence({v:1,p:pvProf(),pick:null,st:null,evs:null,kr:null}).catch(()=>{});
  PVP.unsub=PVP.nr.onPeers(pvPeers,()=>{toast('接続が切れた');pvLeave()})}
 const PV_BASE='https://claude.ai/artifact/8VV83XsRuHcFcxKYoaSFZS';
 const pvUrl=c=>{let b=PV_BASE;try{if(/^https?:/.test(location.protocol)&&!/claude(usercontent)?\.(ai|com)|claudemcpcontent|anthropic/.test(location.host))b=location.origin+location.pathname}catch(e){}return b+'#pvp-'+c};
@@ -1682,12 +1682,10 @@ $('#pvCopy').onclick=async()=>{const v=$('#pvLink').value;try{await navigator.cl
 $('#pvBack').onclick=()=>{renderMap();show('map')};$('#pvCancel').onclick=pvLeave;$('#pvQuit').onclick=pvLeave;
 function pvPeers(ch){
  const me=ch.peers.find(p=>p.sameTab),os=ch.peers.filter(p=>!p.sameTab&&p.kind==='viewer'&&p.presence&&p.presence.v===1).sort((a,b)=>a.peer<b.peer?-1:1);
- if(PVP.opp&&!os.find(p=>p.peer===PVP.opp)){if(PVP.st&&!PVP.st.over){$('#pvMsg').textContent='相手が部屋を出ました';PVP.st={...PVP.st,over:'gone'};pvRender()}return}
+ if(PVP.opp&&!os.find(p=>p.peer===PVP.opp)){if(B&&B.pvp&&!B.over){toast('相手が部屋を出ました');pvEnd(true,'相手が部屋を出たので不戦勝')}return}
  if(!os.length||!me)return;const o=PVP.opp?os.find(p=>p.peer===PVP.opp):os[0];if(!o)return;
- if(!PVP.opp){PVP.opp=o.peer;PVP.host=me.peer<o.peer;$('#pvWait').hidden=true;$('#pvGame').hidden=false;bgm('battleT');sfx('whistle');
-  if(PVP.host){PVP.st={seq:0,t:1,ph:'pick',poss:'A',zone:1,sc:{A:0,B:0},sta:{A:100,B:100},shot:null,msg:'試合開始！ ホストのボールからキックオフ',rev:null,cut:[],over:null,sudden:false};pvPub()}}
- PVP.oppP=o.presence;
- if(PVP.host)pvHost();else{const s=o.presence.st;if(s&&s.seq>PVP.seen)pvShow(s)}}
+ if(!PVP.opp){PVP.opp=o.peer;PVP.host=me.peer<o.peer;PB.seen=0;PB.seq=0;PB.evs=[];PB.q=Promise.resolve();PB.krWait=null;sfx('whistle');startPvpBattle(o.presence.p||{})}
+ PVP.oppP=o.presence;pvOnPeer(o.presence)}
 const ME_=()=>PVP.host?'A':'B',OP_=()=>PVP.host?'B':'A';
 function pvPub(){PVP.nr.presence({st:PVP.st}).catch(()=>{});pvShow(PVP.st)}
 async function pvShow(s){if(s.seq<=PVP.seen)return;PVP.seen=s.seq;PVP.st=s;PVP.my=null;
@@ -1882,7 +1880,7 @@ function shake(){const e=$('#pitch');e.classList.remove('shake');void e.offsetWi
 let tf=0;function trail(col){if(tf++%2)return;const m=BR.trails[BR.ti++%BR.trails.length];m.material.color.set(col);m.position.copy(BR.ball.position);m.visible=true;m.userData.life=1}
 const PV=new T.Vector3();
 function bub(k,t){const c=k==='p'?BR.pc:BR.ec;if(!c)return;PV.copy(c.root.position);PV.y+=3.9;PV.project(BR.cam);const d=document.createElement('div');d.className='bub3';d.textContent=t;d.style.left=((PV.x+1)/2*100)+'%';d.style.top=((1-PV.y)/2*100)+'%';$('#pitch').appendChild(d);setTimeout(()=>d.remove(),1300)}
-function cutin(who,name,col,id){return new Promise(r=>{const c=$('#cut'),rp=who==='P'?ME():B.rep,c1=id&&HSV[id]?HSV[id].c2:who==='P'?'#2f7bff':rp.uni[1],c2=col||(who==='P'?'#3dd6ff':rp.uni[0]);
+function cutin(who,name,col,id){if(typeof B!=='undefined'&&B&&B.pvp&&B.pvRes)pvEv({ev:'cut',w:who,nm:name,col:col||null,k:id||(who==='E'&&B.pvOpp&&HS[B.pvOpp.k]?B.pvOpp.k:null)});return new Promise(r=>{const c=$('#cut'),rp=who==='P'?ME():B.rep,c1=id&&HSV[id]?HSV[id].c2:who==='P'?'#2f7bff':rp.uni[1],c2=col||(who==='P'?'#3dd6ff':rp.uni[0]);
  c.className='cut'+(who==='P'?'':' e');c.innerHTML=`<div class="bg"></div><div class="band" style="--c1:${c1};--c2:${c2}"><div class="lines"></div><div class="emb">${id?hsIcon(id):art(B.s,true,false)}</div></div><div class="face">${hum(rp,false,true,true)}</div><div class="nm" style="--c2:${c2}"><small>${esc(who==='P'?G.name:rp.nm)}の必殺技！</small><b>${name}</b></div>`;
  c.hidden=false;flash(c2);sfx('cut',{k:id&&HS[id]?HS[id].k:'shot',el:id&&HS[id]?HS[id].el:(typeof B!=='undefined'&&B&&B.el)||'fire'});setTimeout(()=>{c.hidden=true;r()},1350)})}
 // 宇宙ゴミ
@@ -2040,15 +2038,15 @@ let bl=0;function bLoop(now){if(!$('#battle').classList.contains('on')||!BR){bl=
 /* ===== バトル ===== */
 let B=null,keyH=null;
 addEventListener('keydown',e=>{if(keyH)keyH(e)});
-function eS(k){const s=B.s;let v=8+s.lv*1.3+B.ang*(s.sk==='pluto'?3:2);
+function eS(k){if(B.pvp)return +((B.op&&B.op.st||{})[k])||10;const s=B.s;let v=8+s.lv*1.3+B.ang*(s.sk==='pluto'?3:2);
  if(s.sk==='vega'&&B.turn>=7)v+=6;if(s.sk==='betel'&&(B.eSta<50||B.es<B.ps))v+=5;if(s.sk==='polaris'&&k==='def')v+=6;return v}
 const EHK={eHS:'shot',eHD:'drib',eHB:'block',eHK:'gk'};
 {const WO='EB KP SY2 IN EL HB CC EM SW'.split(' ');for(const k in HS)HS[k].el=WO.includes(k)?'wood':elOf(HS[k].col);
  const SE={fire:'mars venus sun betel scorpius leo aries sagittarius magnetar quasar crabpulsar bh',water:'moon mercury neptune uranus sirius polaris cancer capricorn aquarius pisces magellan darkmatter neutron',wood:'jupiter saturn pluto vega altair orion gemini taurus virgo libra orionneb pleiades andromeda attractor'};
  for(const st of ST){st.el='fire';for(const e in SE)if(SE[e].split(' ').includes(st.id))st.el=e}}
-const eHas=k=>({eHS:1,eHK:4,eHB:7,eHD:10})[k]<=B.s.lv;
-const eHn0=k=>k==='eHS'?B.rep.sh:B.rep.m+({eHD:'・ステップ',eHB:'・ウォール',eHK:'・ハンド'})[k];const eHn=k=>{B.lastET=B.el;return eHn0(k)};
-const ePw=k=>.42+B.s.lv*.011+(k==='eHS'?.04:0);
+const eHas=k=>!B.pvp&&({eHS:1,eHK:4,eHB:7,eHD:10})[k]<=B.s.lv;
+const eHn0=k=>B.pvp?((B.pvOpp&&B.pvOpp.hn)||'必殺技'):k==='eHS'?B.rep.sh:B.rep.m+({eHD:'・ステップ',eHB:'・ウォール',eHK:'・ハンド'})[k];const eHn=k=>{B.lastET=B.el;return eHn0(k)};
+const ePw=k=>B.pvp?((B.pvOpp&&B.pvOpp.pw)||.6):.42+B.s.lv*.011+(k==='eHS'?.04:0);
 const pPw=k=>.42+(HS[k].pw-.5)*1.56+.05*rankH(k)+G.lv*.002+(typeof B!=='undefined'&&B&&B.el?elAdv(HS[k].el,B.el)*.17:0);
 const isShot=k=>['SHOT','LOOP','OHK','PNK','eHS'].includes(k)||(HS[k]&&HS[k].k==='shot');
 function lab(k,isA){if(HS[k])return hsName(k);if(EHK[k])return eHn(k);const o=isA?ATK[k]:DEF[k];return Array.isArray(o.n)?o.n[0]:o.n}
@@ -2129,7 +2127,7 @@ function render(){try{$('#battle').classList.toggle('cauto',!!(B&&B.busy&&!B.ove
  const P=B.poss==='P',src=P?ATK:DEF,side=P?'A':'D';let h='',hh='';
  for(const k in HS){const o=HS[k];if(!known(k)||!inDeck(k))continue;if(P&&B.zone===4&&o.k==='drib')continue;if(!P&&B.zone<4&&o.k==='gk')continue;if(P!==(o.k==='shot'||o.k==='drib'))continue;if(o.z&&B.zone<o.z)continue;
   hh+=`<button class="cmd hs" style="--a:${o.col};--b:${(HSV[k]||{}).c2||'#fff'}" data-k="${k}" ${B.busy||B.pSta<o.c||hsLeft(k)<=0?'disabled':''}><span class="hsr">${hsIcon(k)}<b>${hsName(k)}</b></span><span class="elrow">${elTag(o.el)}</span><small>${HK[o.k]}・${o.d}・ス${o.c}・残り${hsLeft(k)}</small><i class="c">${HK[o.k]}・ス${o.c}・残り${hsLeft(k)}</i></button>`}
- for(const k in src){const o=src[k];if(!known(k))continue;if(P&&B.zone===4&&o.ty==='dr')continue;if(!P&&(B.zone===4?!['GK','BODY','HYD'].includes(k)&&!o.sp:k==='GK'))continue;if(k==='HYD'&&B.hyd)continue;if(o.sp&&B.spU&&B.spU[k])continue;if(P&&k==='TIME'&&B.zone<3)continue;if(k==='OHK'&&!G.cl.aries)continue;if(k==='PNK'&&!G.cl.taurus)continue;if(o.z&&B.zone<o.z)continue;if(B.block===k)continue;
+ for(const k in src){const o=src[k];if(!known(k))continue;if(P&&B.zone===4&&o.ty==='dr')continue;if(!P&&(B.zone===4?!['GK','BODY','HYD'].includes(k)&&!o.sp:k==='GK'))continue;if(k==='HYD'&&B.hyd)continue;if(o.sp&&B.spU&&B.spU[k])continue;if(B.pvp&&(o.sp||k==='HYD'))continue;if(P&&k==='TIME'&&B.zone<3)continue;if(k==='OHK'&&!G.cl.aries)continue;if(k==='PNK'&&!G.cl.taurus)continue;if(o.z&&B.zone<o.z)continue;if(B.block===k)continue;
   h+=`<button class="cmd ${o.ty}" data-k="${k}" ${B.busy?'disabled':''}><b>${mvName(side,k)}</b><small>${o.d}・ス${o.c}</small><i class="c">ス${o.c}</i></button>`}
  const MG=ITEMS[G.wear&&G.wear.mgr];const mgb=MG&&MG.v.rep&&B.mgL>0?`<button class="cmd mgb" id="mgBtn" ${B.busy?'disabled':''}><span class="hsr"><span class="mgf">${hum({no:'',...MG.v.rep},false,false,true)}</span><b>${MG.coach?'監督の指示':'マネを呼ぶ'}</b></span><small>${MG.v.d}・残り${B.mgL}回</small><i class="c">回復・残り${B.mgL}</i></button>`:'';
  $('#cmds').innerHTML=`${B.lastET?`<div class="etype" style="--ec:${ELS[B.lastET].c}">相手の必殺技：<b>${ELS[B.lastET].i}${ELS[B.lastET].n}</b></div>`:''}<div class="cmdh">${P?(B.zone===4?'必殺シュート':'必殺技'):(B.zone===4?'必殺キーパー技・必殺ブロック':'必殺ブロック')}</div><div class="cmds">${mgb}${hh}</div>${mgb?`<div class="mgi"><span class="mgf2">${hum({no:'',...MG.v.rep},false,false,true)}</span><div><b>${MG.n}</b><small>${MG.v.look||''}${MG.v.per||''}</small><small class="ef">効果：${MG.v.d}＋次のシュートが入りやすい${B.mgA?'':''}</small></div></div>`:''}<div class="cmdh">${P?(B.zone===4?'シュート':'ドリブル・攻撃'):(B.zone===4?'キーパー技':'守備技')}</div><div class="cmds">${h}</div>`;
@@ -2168,14 +2166,14 @@ async function special(k){const nm=(ATK[k]||DEF[k]).n,mx=G.st.sta;
  else if(k==='GRAV'){shake();flash('#3dd6ff88');bub('e','うわっ、落ちる！？');say('<b>重力スイッチON</b>！ 一瞬だけ重力が戻って'+B.rn+'が床に落ちた！ 相手スタミナ-20・'+(B.poss==='P'?'次のシュートが入りやすい':'次の相手シュートをブロックしやすい'));B.eSta=Math.max(0,B.eSta-20);if(B.poss==='P')B.mgA=Math.max(B.mgA||0,1);else B.mgB=1;await mvTo({e:{Y:0}},400);await sleep(1100)}
  G.uses['S'+k]=(G.uses['S'+k]||0)+1}
 async function act(k){
- if(B.busy||B.over)return;if(HS[k]&&hsLeft(k)<=0){toast('この試合ではもう使えない！');return}B.busy=true;sfx('tap');
+ if(B.busy||B.over)return;if(HS[k]&&hsLeft(k)<=0){toast('この試合ではもう使えない！');return}if(B.pvp&&!B.pvGo){pvPickCmd(k);return}B.busy=true;sfx('tap');
  if(HS[k]){B.hsU=B.hsU||{};B.hsU[k]=(B.hsU[k]||0)+1}
  if((ATK[k]&&ATK[k].sp)||(DEF[k]&&DEF[k].sp)){B.spU=B.spU||{};if(B.spU[k]){B.busy=false;return}B.spU[k]=1;await special(k);await nextTurn();B.busy=false;if(!B.over){place();render()}save();return}
  if(k==='HYD'){if(B.hyd){B.busy=false;return}B.hyd=1;sfx('whistle');B.pSta=Math.max(B.pSta,Math.round(G.st.sta*2/3));B.eSta=Math.max(B.eSta,Math.round(B.eMax*2/3));B.ang=0;B.poison=0;B.shaken=0;B.st={burn:0,frz:0,par:0,cnf:0};B.est={burn:0,frz:0,par:0};say('ハイドレーションブレーク！ 試合を止めて、ふたりとも水分補給！');aura('p','#3dd6ff');aura('e','#3dd6ff');await sleep(1300);aura('p');aura('e');await nextTurn();B.busy=false;if(!B.over){place();render()}save();return}render();
  const P=B.poss==='P';let a,d;
  if(B.st.par>0&&!HS[k]&&R()<.25){say('⚡しびれて体が動かない…！');await sleep(800);k=P?'TIME':'W'}
  if(B.st.cnf>0&&['R','L','U'].includes(k)&&R()<.35){const nk={R:'L',L:'U',U:'R'}[k];say('💫めまいで方向をまちがえた！ <b>'+(P?lab(nk,1):lab(nk))+'</b> になった');await sleep(700);k=nk}
- if(P){a=k;d=eDef();if(B.est.par>0&&R()<.3){d='W'};if(B.m.swap&&['R','L','U'].includes(a)&&R()<.3){a={R:'U',U:'L',L:'R'}[a];say('横倒しの世界！ 方向が入れ替わって <b>'+lab(a,1)+'</b> になった！');await sleep(800)}
+ if(P){a=k;d=B.pvp?B.pvD:eDef();if(B.est.par>0&&R()<.3){d='W'};if(B.m.swap&&['R','L','U'].includes(a)&&R()<.3){a={R:'U',U:'L',L:'R'}[a];say('横倒しの世界！ 方向が入れ替わって <b>'+lab(a,1)+'</b> になった！');await sleep(800)}
   if(B.dirUse[a]!=null)B.dirUse[a]++;B.lastED=d}
  else{d={R:'L',L:'R'}[k]||k;a=eAtk();if(B.est.par>0&&R()<.3&&!isShot(a))a='TIME';B.lastEA=a}
  {const uk=(HS[k]?'H':P?'A':'D')+k,r0=HS[k]?rankH(k):rank(uk);G.uses[uk]=(G.uses[uk]||0)+1;const r1=HS[k]?rankH(k):rank(uk);if(r1>r0)setTimeout(()=>toast(HS[k]?`必殺技が進化！ 「${hsName(k)}」になった！`:`「${mvName(P?'A':'D',k)}」の技Lvが上がった！`),1200)}
@@ -2265,6 +2263,7 @@ async function dribble0(side,a,d){
   else gen()}
  if(!ended&&(aH||dB)){const df=AP?'E':'P';if(dB&&res==='steal'&&R()<.05){res='stay';txt='必殺ブロックが激しすぎた！ ファウル！ イエローカードで相手ボール';ended=card(df)}else if(aH&&res!=='steal'&&R()<.03){res='steal';n=1;txt='必殺ドリブルで突っこみすぎた！ ファウル！ イエローカードで相手ボール';ended=card(side)}}
  if(ended)return;
+ if(B.pkGo&&B.pvp)B.pkGo=0;
  if(B.pkGo){const k=B.pkGo;B.pkGo=0;await doPK(k,txt);return}
  const isDr=['R','L','U','F','WALL','HEEL'].includes(a);
  if(B.m.wind&&dirs.includes(a)&&a!=='U'){if(res==='steal'&&a===B.wind&&R()<.35){res='adv';txt='風に乗って抜けた！'}else if(res==='adv'&&a!==B.wind&&R()<.2){res='steal';txt='向かい風に押し戻された…'}}
@@ -2273,6 +2272,7 @@ async function dribble0(side,a,d){
  if(B.m.lines&&res==='adv'&&a===B.line){n++;txt+='　星の線で加速！'}
  if(!AP&&B.sk==='mercury'&&res==='adv'&&R()<.25){n++;txt+='　水星の2回行動！'}
  if(res==='adv'&&a==='QT')B.qt[side]=1;if(res==='adv'&&HS[a]&&HS[a].combo){B.charge[side]=1;txt+='　連携でシュートの力が溜まった！'}
+ if(B.pvp)pvEv({ev:'drib',a,d,res,txt});
  await animDrib(side,a,d,res);
  if(res==='steal'){
   if(AP&&B.sk==='scorp'&&['SL','KZ'].includes(d)){B.poison=3;txt+='　毒針で毒をうけた！'}
@@ -2300,8 +2300,9 @@ async function shot(side,a,d){
   if(R()<blk){pose('p','kick');await mvTo({b:{W:SC.e.W-.02,X:SC.e.X,Y:.05}},300);pose('e','kick');await turnover(d==='eHB'?'必殺ブロックでシュートを止められた！':'スライディングでシュートをブロックされた！');return}
   if(B.m.bh&&R()<.25){pose('p','kick');await mvTo({b:{W:.8,X:0,Y:.2}},500);await turnover('ボールが事象の地平線に吸い込まれた…！');return}
   pose('p','power');await Promise.all([mvTo({e:{W:.975,X:0,Y:0,rot:0}},380),setSC(1,450)]);pose('e','');
-  const dif0=DIF(B.i);let keepHS=false;if(eHas('eHK')&&B.eSta>=16&&R()<.35){keepHS=true;B.eSta-=16;aura('e',B.rep.uni[0]);await cutin('E',eHn('eHK'));if(R()<.4){const t2=inflict('P',ELAIL[B.el]);if(t2)setTimeout(()=>toast(t2.trim()),400)}}
+  const dif0=DIF(B.i);let keepHS=false;if(!B.pvp&&eHas('eHK')&&B.eSta>=16&&R()<.35){keepHS=true;B.eSta-=16;aura('e',B.rep.uni[0]);await cutin('E',eHn('eHK'));if(R()<.4){const t2=inflict('P',ELAIL[B.el]);if(t2)setTimeout(()=>toast(t2.trim()),400)}}
   const rd=(()=>{const tru=cl(.72-dif0*.32,.4,.72),kg=R()<.22?0:(R()<.5?-1:1);let tell=kg;if(kg&&R()>tru)tell=-kg;if(!kg)tell=R()<.5?0:(R()<.5?-1:1);const wk=G.cl.sun&&R()<.8?['kn','dr','pw'][Math.floor(R()*3)]:null;if(B.mgA){const m=B.mgA;B.mgA=0;return{kg:kg||1,tell:kg||1,sure:1,mg:m,dif:dif0,weak:wk}}return{kg,tell,dif:dif0,weak:wk}})();
+  if(B.pvp){rd.kg=0;rd.tell=0;rd.weak=null}
   SC.e.X=rd.tell*.15;if(BR.ec)BR.ec.tilt=-rd.tell*.35;draw();
   if(a==='OHK')rd.lock='oh';if(a==='PNK')rd.lock='pk';
   const g=await swipeShot(keepHS,rd);const sty=rd.lock||rd.style||'n';
@@ -2329,6 +2330,7 @@ async function shot(side,a,d){
   if(g.post){await pShotAnim(false,a,col,g,K1,K,T,'post');await turnover('ポストに当たった！ ぎりぎりすぎた');return}
   if(B.sk==='saturn'&&R()<.12){pose('p','kick');await mvTo({b:{W:.8,X:.2,Y:.2}},400);await mvTo({b:{W:.6,X:-.3,Y:.1}},300);await turnover('土星の環にシュートが跳ね返された！');return}
   goal=dist>reach;
+  if(B.pvp&&g.on&&!g.post){const cvv=cl((g.gx-g.gix)*1.2,-1.2,1.2),tj=sty==='kn'?'kn':sty==='dr'?'dr':Math.abs(cvv)>.4?'cv':'st';say('相手のキーパーが反応中…');const sv=await pvAwaitKeeper({ev:'shot',id:'k'+Date.now()+Math.floor(R()*1e6),t:B.turn,gx:cl(g.gx,-.95,.95),gy:cl(g.gy,.05,.95),cv:cvv,tj,T:cl(T*1.15,.4,1.4),hs:!!hs,pA,col});goal=!sv;if(sv){K.x=g.gx;K.y=g.gy;K1.x=g.gx*.6;K1.y=g.gy}else{K.x=-Math.sign(g.gx||1)*.45;K.y=.3}}
   if(sty==='pk'&&(g.v||0)>=120){goal=false;K.x=g.gx;K.y=g.gy}else if(sty==='pk'){const ps=kg?cl(.22+dif*.15-(rd.fz?.08:0)+(B.pkN||0)*.18+(keepHS?.25:0),.12,.85):.75;B.pkN=(B.pkN||0)+1;goal=R()>ps;if(!goal&&kg){K.x=g.gx;K.y=g.gy}}
   if(goal&&B.sk==='jupiter'&&!B.jupUsed&&R()<.5){B.jupUsed=1;pose('p','kick');await mvTo({b:{W:.7,X:.4,Y:.3}},500);await turnover('大赤斑の渦にボールが巻き込まれた！');return}
   let stx='';if(!goal&&(sty==='oh'||sty==='pk')&&R()<.35)stx=inflict('P',sty==='oh'?'cnf':'frz');
@@ -2356,6 +2358,7 @@ async function shot(side,a,d){
   say(r0.msg);
  }
  if(AP)B.ps++;else{B.es++;B.ang=Math.max(0,B.ang-1)}
+ if(B.pvp)pvEv({ev:'goal',mine:AP});
  $('#bSc').textContent=B.ps+' - '+B.es;if(AP){crowdStart(14);setTimeout(()=>pbSay(GEX[Math.floor(R()*GEX.length)],true),300)}else jingle('ouch');$('#gfx').innerHTML='<b>GOAL!!</b>';shake();await sleep(1200);$('#gfx').innerHTML='';
  SC.pv=true;SC.gk=false;BR.ball.visible=true;$('#gkf').hidden=true;SC.flash=0;
  if(B.ps>=B.s.g||(B.sudden&&AP)){endMatch(true);return}
@@ -2387,7 +2390,7 @@ function swipeShot(keepHS,rd){rd=rd||{kg:0,tell:0};return new Promise(res=>{
  const showRd=()=>{const t=rd.tell,q=rd.sure?'！':'…？';$('#kread').innerHTML=t?`<b>${t<0?'◀◀ ':''}キーパーが${t<0?'左':'右'}に${rd.sure?'飛んでいる':'重心'}${q}${t>0?' ▶▶':''}</b>`:'<b>キーパーは真ん中でどっしり構えている</b>';$('#kread').className='kread '+(t<0?'l':t>0?'r':'c')};showRd();
  rd.style='n';const SSD={n:'ふつう：ねらった所にそのまま飛ぶ。曲げたいときは弧をえがく',kn:'無回転：ブレてキーパーの反応がかなり遅れる。コースは少しズレる',dr:'ドライブ：高めを狙うと急に落ちて止めにくい。低めだと逆効果',pw:'強打：速くて必殺キーパー技に少し強い。でもコースがかなりズレやすい',oh:'オーバーヘッド：意表をついてキーパーの反応が遅れる。コースはズレやすい',pk:'パネンカ：ふわっとゴール中央へ。キーパーが左右に飛べば決まりやすい。真ん中で待たれたら止められる。同じ試合で使うほど読まれる'};
  m.querySelectorAll('.sst').forEach(b=>{b.onpointerdown=e=>e.stopPropagation();b.onclick=e=>{e.stopPropagation();if(pts||done)return;rd.style=b.dataset.s;m.querySelectorAll('.sst').forEach(x=>x.classList.toggle('on',x===b));$('#sstip').textContent=SSD[rd.style];sfx('tap')}});
- const fb=$('#feint');const fUpd=()=>{fb.disabled=(rd.fz||0)>=2||B.pSta<10};fUpd();
+ const fb=$('#feint');const fUpd=()=>{fb.disabled=(rd.fz||0)>=2||B.pSta<10};fUpd();if(B.pvp)fb.hidden=true;
  fb.onclick=e=>{e.stopPropagation();if(pts||done||fb.disabled)return;B.pSta-=10;rd.fz=(rd.fz||0)+1;
   $('#bPs').style.width=cl(B.pSta/G.st.sta*100,0,100)+'%';$('#bPsub').innerHTML=`スタミナ ${Math.round(B.pSta)}`;
   sfx('swoosh');pose('p','kick');setTimeout(()=>pose('p','power'),250);
@@ -2429,7 +2432,7 @@ async function eShotAnim(res,dir,col,gcol){
  if(res==='goal'){$('#gkf').classList.add('flash2');shake()}
  setBallCol();
 }
-function keeperCatch(hs,gk,col,hide,pA){return new Promise(async res=>{
+function keeperCatch(hs,gk,col,hide,pA,ov){return new Promise(async res=>{
  SC.gk=true;await mvTo({e:{W:.2,X:0,Y:0,rot:0},b:{W:.18,X:.02,Y:0}},350);
  const m=$('#mini');m.className='mini clear';m.style.touchAction='none';m.hidden=false;pv2();
  m.innerHTML=`<div class="ktop mt" id="kt" style="top:18%">${gk?'必殺キャッチの構え！ ':''}ボールの輪が<b style="color:#4dff8a">緑</b>になったら、輪の中をタップ！</div><div class="glove" id="glv" hidden></div><div id="kring" class="kring"><i></i></div>`;
@@ -2437,7 +2440,9 @@ function keeperCatch(hs,gk,col,hide,pA){return new Promise(async res=>{
  const TJ=[['st','ストレート',3],['cv','カーブ',4],['dr','ドライブ',3],['kn','無回転',2+dif*3],['hop','ホップ',2],['sw','急に曲がる',1+dif*4]];
  let tj=(()=>{let tot=TJ.reduce((a,x)=>a+x[2],0),r=R()*tot;for(const x of TJ){if((r-=x[2])<0)return x}return TJ[0]})();
  if(tj[0]==='cv')cv=(cv<0?-1:1)*(.55+Math.abs(cv)*1.3);else if(tj[0]==='st')cv*=.3;else if(tj[0]==='sw'){cv*=.4;sw=(R()<.5?-1:1)*(.14+R()*.14)*Math.max(.6,dif+.4)}else if(tj[0]==='dr')gy=Math.min(gy,.5);
- const T=1.7*cl(1.3-dif*.6-(eS('kick')-G.st.men)*.006-(hs?.18:0)-(B.shaken?.1:0)-(B.m.bh?.08:0),.42,1.5)*(gk?(gk.slow?1.35:1+(gk.pw-.4)*.4):1);
+ if(ov){gx=cl(ov.gx,-1,1)*.88;gy=cl(ov.gy,.08,.88);cv=ov.cv||0;sw=0;tj=TJ.find(x=>x[0]===ov.tj)||TJ[0];if(tj[0]==='dr')gy=Math.min(gy,.5)}
+ let T=1.7*cl(1.3-dif*.6-(eS('kick')-G.st.men)*.006-(hs?.18:0)-(B.shaken?.1:0)-(B.m.bh?.08:0),.42,1.5)*(gk?(gk.slow?1.35:1+(gk.pw-.4)*.4):1);
+  if(ov)T=1.7*ov.T*(gk?(gk.slow?1.35:1+(gk.pw-.4)*.4):1);
  const rr=cl(9-dif*4.5+(G.st.men-eS('kick'))*.05,3.8,11)+(gk?3+(gk.pw-.5)*8:0)-(hs?Math.max(0,(pA-.3)*6):0),early=.3+dif*.12;
  const S={...SC.b},E={W:.045,X:gx*.27,Y:gy*.3};draw();for(let k=0;k<14;k++){PV.copy(v3(E.W,E.X+sw,E.Y)).project(BR.cam);const px=PV.x;PV.copy(v3(E.W,E.X,E.Y)).project(BR.cam);if(Math.abs(PV.x)<.72&&Math.abs(px)<.72&&PV.y<.62&&PV.y>-.7)break;E.X*=.87;E.Y*=.87;sw*=.87}const C={W:(S.W+E.W)/2,X:(S.X+E.X)/2+cv*.3,Y:(S.Y+E.Y)/2+.08};
  await sleep(450+R()*350);pose('e','kick');sfx('kick');setBallCol(col);{const kt=$('#kt');if(kt)kt.innerHTML=`<b style="color:#ffd23f">${tj[1]}！</b> 輪が<b style="color:#4dff8a">緑</b>になったら輪の中をタップ`}if(gk)hsFX(Object.keys(HS).find(k=>HS[k]===gk),'start','P');if(hs){fxRing(BR.ball.position,col,5,.6);fxGlow(BR.ball.position,col,8,.7)}
@@ -2527,7 +2532,7 @@ async function nextTurn(){
  if(B.shaken)B.shaken--;
  if(B.sk==='sun'&&B.turn%3===0){B.pSta-=15;ev.push('太陽フレア！ スタミナが減った');flash('#ff8a0099');if(B.poss==='P'&&R()<.3){B.poss='E';B.zone=1;ev.push('ボールが吹き飛ばされた！')}}
  if(B.m.nova&&!B.nova&&B.turn>=14){B.nova=1;B.zone=1;B.pSta-=25;B.eSta-=25;flash('#ffffffcc');shake();ev.push('ベテルギウスが超新星爆発！ フィールドがリセットされた！')}
- if(R()<.22){const r=R();
+ if(!B.pvp&&R()<.22){const r=R();
   if(r<.3){addDeb(0,true);shake();sfx('hit');B.pSta-=6;B.eSta-=6;ev.push('隕石がフィールドを横切った！ ふたりとも避けてスタミナ消費')}
   else if(r<.55){const up=B.zone<4&&R()<.5;B.zone=cl(B.zone+(up?1:-1),1,4);ev.push(`ボールが無重力で漂流！ ${ZN[B.zone]}まで流された`)}
   else if(r<.8){ev.push('重力波が通過！ ふたりともくるくる回る！');mvTo({p:{rot:360,Y:.25},e:{rot:-360,Y:.3}},900).then(()=>{SC.p.rot=0;SC.e.rot=0})}
@@ -2535,11 +2540,11 @@ async function nextTurn(){
  B.pSta=Math.max(0,B.pSta);B.eSta=Math.max(0,B.eSta);
  rollTurn();
  if(B.turn>B.lim&&!B.sudden){if(B.ps>B.es){endMatch(true,'時間切れ。リードを守りきった！');return}if(B.es>B.ps){endMatch(false,'時間切れ…');return}B.sudden=true;B.sEnd=B.turn+8;bgm('sudden');ev.push(`同点のまま${B.lim}ターン！ 延長戦、次のゴールで決着！ 決まらなければ敗北…`)}
- if(B.sudden&&B.turn>B.sEnd){endMatch(false,'延長でも決着がつかず…判定負け');return}
+ if(B.sudden&&B.turn>B.sEnd&&!B.pvp){endMatch(false,'延長でも決着がつかず…判定負け');return}
  if(ev.length){say(ev.join('<br>'));await goView(400);await sleep(700)}
 }
 
-function endMatch(win,why){
+function endMatch(win,why){if(B&&B.pvp){pvEnd(win,why);return}
  B.over=true;keyH=null;$('#mini').hidden=true;$('#cut').hidden=true;bgmStop();jingle(win?'win':'lose',false);setTimeout(()=>{if($('#res').classList.contains('on'))bgm(win?'victory':'defeat')},1600);const s=B.s,first=win&&!G.cl[s.id];
  const ex=win?40+s.lv*25:Math.round((40+s.lv*25)/3),cn=Math.round((win?(first?150+Math.min(s.lv,30)*4:60+Math.min(s.lv,30)*1.5):25)+B.ps*10);G.coin=(G.coin||0)+cn;if(win)G.cl[s.id]=1;const ups=addExp(ex);save();
  const lrn=win&&(first||R()<.12);if(lrn)G.lpend=(G.lpend||0)+1;save();const sk=newSkills(win);
@@ -2556,7 +2561,86 @@ function endMatch(win,why){
   if(first&&s.id==='bh'){bgm('ending');await story(['シュートは何度打っても吸い込まれた。でも{name}は思い出す。ブラックホールからわずかに漏れ出す光、ホーキング放射を。','その一瞬の隙を突いたボールは、事象の地平線を越えてゴールネットを揺らした。','全宇宙の支配者となった{name}が決めたルールは、ひとつだけ。','「星どうしの争いはもうしない。そのかわり、年に一度、全宇宙でサッカー大会を開く」','THE END ── クリアした星とは、これからも何度でも戦えます。'],'エンディング','me')}
   renderMap();show('map')};
 }
-$('#bGiveup').onclick=()=>{if(B&&!B.over&&!B.busy){B.over=true;renderMap();show('map');toast('試合をやめた')}};
+$('#bGiveup').onclick=()=>{if(B&&B.pvp){pvQuit();return}if(B&&!B.over&&!B.busy){B.over=true;renderMap();show('map');toast('試合をやめた')}};
+/* ===== PvP：普段の試合と同じ3Dバトル（攻撃側の端末が結果を決め、守備側に送る） ===== */
+const PB={me:null,opp:null,seq:0,seen:0,myPick:null,oppPick:null,evs:[],kr:null,krWait:null,q:Promise.resolve(),lastOppPres:null};
+function pbPres(patch){try{PVP.nr&&PVP.nr.presence(patch).catch(()=>{})}catch(e){}}
+function pvEv(e){PB.seq++;e.s=PB.seq;PB.evs.push(e);if(PB.evs.length>40)PB.evs.shift();pbPres({evs:PB.evs.slice()})}
+const pvMir=k=>({R:'L',L:'R'})[k]||k;
+function startPvpBattle(op){
+ const lv=cl(+op.lv||1,1,999);let si=0,bd=1e9;ST.forEach((x,i)=>{if(x.k==='bh'||x.id==='bh')return;const d=Math.abs(x.lv-lv);if(d<bd){bd=d;si=i}});
+ const base=ST[si],rep={...pvRep(op),nm:String(op.nm||'相手').slice(0,8)};
+ const s={...base,n:'対戦',g:3,sk:null,m:{},say:'よろしく！',tr:'PvP',skn:'なし',boss:false,id:'pvp'};
+ const est=op.st||{};const eMax=Math.max(30,+est.sta||100);
+ B={pvp:1,op,st:{burn:0,frz:0,par:0,cnf:0},est:{burn:0,frz:0,par:0},el:'fire',mgL:0,lim:30,i:si,s,rep,rn:rep.nm,m:{},sk:null,ps:0,es:0,turn:1,poss:PVP.host?'P':'E',zone:1,pSta:G.st.sta,eSta:eMax,eMax,pY:0,eY:0,ang:0,shaken:0,poison:0,charge:{},qt:{},jupUsed:0,nova:0,lastEA:null,lastED:null,dirUse:{R:0,L:0,U:0},busy:true,over:false,sudden:false,wind:'R',line:'R',block:null,day:true,hyd:1};
+ PB.myPick=null;PB.oppPick=null;PB.kr=null;
+ $('#bPn').textContent=`${G.name}（Lv.${G.lv}）`;$('#bEn').textContent=`${B.rn}（Lv.${lv}）`;
+ if(!battleInit()){toast('この端末では3D表示ができませんでした');return}
+ setStage3D(s);SC.pv=true;SC.flash=0;pose('p','');pose('e','');aura('p');aura('e');
+ $('#mini').hidden=true;$('#gfx').innerHTML='';$('#cut').hidden=true;$('#gkf').hidden=true;
+ B.block=null;show('battle');place();initDeb();render();if(!bl){bl=1;bLoop.t=0;requestAnimationFrame(bLoop)}
+ say(`PvP対戦！ <b>${esc(B.rn)}</b>と勝負。先に3点取ったら勝ち！<br>${B.poss==='P'?'あなた':esc(B.rn)}のボールからキックオフ`);
+ const v=$('#vs');v.style.setProperty('--vc',B.rep.uni[1]);
+ v.innerHTML=`<div class="v">${hum(ME(),false)}<b>${esc(G.name)}</b></div><div class="x">VS</div><div class="v">${hum(B.rep,false,true)}<b>${esc(B.rn)}</b></div>`;v.hidden=false;
+ B.mus='battleT';bgm(B.mus);const close=()=>{if(v.hidden)return;v.hidden=true;B.busy=false;sfx('whistle');render()};v.onclick=close;setTimeout(close,2200);
+}
+// 自分の選択を送る（act から呼ばれる）
+function pvPickCmd(k){
+ if(PB.myPick&&PB.myPick.t===B.turn)return;
+ const P=B.poss==='P';sfx('tap');
+ const hsi=HS[k]?{pw:+pPw(k).toFixed(3),hn:hsName(k),col:HS[k].col,kind:HS[k].k}:null;
+ PB.myPick={t:B.turn,poss:B.poss,k,...(hsi||{})};PB.lastMine=PB.myPick;pbPres({pick:PB.myPick});
+ B.busy=true;render();say(P?'相手の守り方を待っています…':'相手の攻め方を待っています…（シュートが来たら、輪が緑になったところでタップ！）');
+ pvTry()}
+function pvTry(){
+ const m=PB.myPick,o=PB.oppPick;if(!m||!o||m.t!==B.turn||o.t!==B.turn||B.over)return;
+ if(B.poss==='P'&&!B.pvGo){B.pvGo=1;
+  // 相手の守備をこちらの言葉に直す
+  let d=pvMir(o.k);if(HS[o.k]){if(HS[o.k].k==='block')d='eHB';else if(HS[o.k].k==='gk')d='GK'}
+  B.pvD=d;B.pvOpp=o;B.pvRes=1;B.busy=false;
+  act(m.k).finally(()=>{B.pvGo=0;B.pvRes=0;pvSendEnd()})}
+}
+function pvSnap(){return{t:B.turn,poss:B.poss,zone:B.zone,ps:B.ps,es:B.es,pSta:B.pSta,eSta:B.eSta,pY:B.pY,eY:B.eY,st:B.st,est:B.est,charge:B.charge,qt:B.qt,sudden:B.sudden,sEnd:B.sEnd||0,over:!!B.over,win:B.pvWin,msg:$('#msg').innerHTML}}
+function pvSendEnd(){if(!B||!B.pvp)return;PB.myPick=null;PB.oppPick=null;pvEv({ev:'end',snap:pvSnap()});if(!B.over){B.busy=false;place();render()}}
+function pvApply(n){const sw=o=>({P:o&&o.E,E:o&&o.P});
+ B.turn=n.t;B.poss=n.poss==='P'?'E':'P';B.zone=n.zone;B.ps=n.es;B.es=n.ps;B.pSta=n.eSta;B.eSta=n.pSta;B.pY=n.eY;B.eY=n.pY;
+ B.st={...B.st,...(n.est||{})};B.est={burn:0,frz:0,par:0,...(n.st||{})};B.charge=sw(n.charge);B.qt=sw(n.qt);B.sudden=n.sudden;B.sEnd=n.sEnd}
+// 相手（攻撃側）からのできごとを順番に再生
+function pvOnEvents(list){for(const e of list||[]){if(!e||e.s<=PB.seen)continue;PB.seen=e.s;PB.q=PB.q.then(()=>pvPlay(e)).catch(err=>console.error(err))}}
+async function pvPlay(e){
+ if(!B||!B.pvp)return;
+ if(e.ev==='cut'){await cutin(e.w==='P'?'E':'P',e.nm,e.col,e.k);return}
+if(e.ev==='drib'){const dd=e.d==='eHB'&&PB.lastMine?PB.lastMine.k:e.d;say(`${esc(B.rn)}の <b>${labE(e.a)}</b>${e.txt?'　'+e.txt:''}`);await animDrib('E',e.a,dd,e.res);return}
+ if(e.ev==='shot'){await pvKeep(e);return}
+ if(e.ev==='goal'){jingle(e.mine?'ouch':'goal');$('#gfx').innerHTML='<b>GOAL!!</b>';shake();await sleep(1200);$('#gfx').innerHTML='';return}
+ if(e.ev==='end'){const n=e.snap;const was={ps:B.ps,es:B.es};pvApply(n);
+  SC.pv=true;SC.gk=false;BR.ball.visible=true;$('#gkf').hidden=true;$('#mini').hidden=true;aura('p');aura('e');pose('p','');pose('e','');
+  if(n.msg)$('#msg').innerHTML=n.msg;
+  if(n.over){pvEnd(!n.win,'');return}
+  PB.myPick=null;B.busy=false;await goView(300);place();render();return}
+}
+// 守備側：相手のシュートをキーパーで止める
+async function pvKeep(e){
+ SC.pv=false;$('#gkf').hidden=false;$('#gkf').classList.remove('flash2');
+ await mvTo({cw:0,e:{W:.25,X:0,Y:0},b:{W:.22,X:.02,Y:0}},450);
+ const my=PB.lastMine&&PB.lastMine.t===e.t?PB.lastMine:null;
+ const gk=my&&HS[my.k]&&HS[my.k].k==='gk'?{...HS[my.k],pw:.42+(HS[my.k].pw-.5)*1.56}:null;
+ if(gk)await cutin('P',hsName(my.k),HS[my.k].col,my.k);
+ const r0=await keeperCatch(e.hs,gk,e.col||'#ffe36b',false,e.pA||.3,{gx:-e.gx,gy:e.gy,cv:-(e.cv||0),tj:e.tj,T:e.T});
+ pbPres({kr:{t:e.t,id:e.id,save:!!r0.save}});say(r0.msg)}
+// 攻撃側：相手のキーパーの結果を待つ
+function pvAwaitKeeper(req){return new Promise(res=>{PB.krWait={id:req.id,res};pvEv(req);
+ setTimeout(()=>{if(PB.krWait&&PB.krWait.id===req.id){PB.krWait=null;res(false)}},45000)})}
+function pvOnKr(kr){if(kr&&PB.krWait&&kr.id===PB.krWait.id){const w=PB.krWait;PB.krWait=null;w.res(!!kr.save)}}
+function pvEnd(win,why){if(B.pvEnded)return;B.pvEnded=1;B.over=true;B.pvWin=win;keyH=null;$('#mini').hidden=true;$('#cut').hidden=true;bgmStop();jingle(win?'win':'lose',false);
+ $('#rBox').innerHTML=`<div class="rart">${win?hum(ME(),false):hum(B.rep,false,true)}</div><h2 class="dg" style="color:${win?'var(--y)':'var(--p)'}">${win?'勝利！':'敗北…'}</h2><p>${why?esc(why)+'<br>':''}${B.ps} - ${B.es}　${esc(B.rn)}との対戦</p><div class="rb"><button class="btn" id="rMap">部屋を出る</button></div>`;
+ $('#res').classList.add('on');$('#rMap').onclick=()=>{$('#res').classList.remove('on');pvQuit()}}
+function pvQuit(){if(B)B.over=true;bgmStop();pvLeave()}
+// 相手の状態が届いたとき
+function pvOnPeer(pr){if(!B||!B.pvp)return;
+ if(pr.pick&&(!PB.oppPick||PB.oppPick.t!==pr.pick.t)&&pr.pick.t===B.turn){PB.oppPick=pr.pick;pvTry()}
+ if(pr.kr)pvOnKr(pr.kr);
+ if(pr.evs)pvOnEvents(pr.evs)}
 }
 </script>
 </body>
