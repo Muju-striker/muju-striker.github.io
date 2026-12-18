@@ -2074,7 +2074,7 @@ const eHas=k=>!B.pvp&&({eHS:1,eHK:4,eHB:7,eHD:10})[k]<=B.s.lv;
 const eHn0=k=>B.pvp?((B.pvOpp&&B.pvOpp.hn)||'必殺技'):k==='eHS'?B.rep.sh:B.rep.m+({eHD:'・ステップ',eHB:'・ウォール',eHK:'・ハンド'})[k];const eHn=k=>{B.lastET=B.el;return eHn0(k)};const lxSteal=()=>{if(lx('steal')){B.pSta=Math.max(0,B.pSta-10);B.eSta=Math.min(B.eMax,B.eSta+10);setTimeout(()=>toast('🕳️スタミナを10吸い取られた！'),700)}};
 const ePw=k=>B.pvp?((B.pvOpp&&B.pvOpp.pw)||.6):.42+B.s.lv*.011+(k==='eHS'?.04:0);
 const pPw=k=>.42+(HS[k].pw-.5)*1.56+.05*rankH(k)+G.lv*.002+elPw(elK(k))+((typeof B!=='undefined'&&B&&B.st&&B.st.ang>0)?.1:0);
-const elK=k=>(typeof B!=='undefined'&&B&&B.el&&!B.pvp&&HS[k])?elAdv(HS[k].el,B.el):0,elPw=e=>e>0?.12:e<0?-.25:0,elR=(e,v,hi,lo)=>e>0?Math.max(v,hi):e<0?Math.min(v,lo):v;
+const elK=k=>(typeof B!=='undefined'&&B&&B.el&&!B.pvp&&HS[k])?elAdv(HS[k].el,B.el):0,elPw=e=>e>0?.18:e<0?-.32:0,elR=(e,v,hi,lo)=>e>0?Math.max(v,hi):e<0?Math.min(v,lo):v;
 const isShot=k=>['SHOT','LOOP','OHK','PNK','eHS'].includes(k)||(HS[k]&&HS[k].k==='shot');
 function lab(k,isA){if(HS[k])return hsName(k);if(EHK[k])return eHn(k);const o=isA?ATK[k]:DEF[k];return Array.isArray(o.n)?o.n[0]:o.n}
 const labE=k=>k==='R'?'左に抜く':k==='L'?'右に抜く':lab(k,1);
@@ -2273,9 +2273,9 @@ async function dribble0(side,a,d){
  const heal=(w,v)=>{if(w==='P')B.pSta=Math.min(G.st.sta,B.pSta+v);else B.eSta=Math.min(B.eMax,B.eSta+v)};
  if(a==='DRINK'){res='stay';heal(side,25);txt=(AP?'':B.rn+'は')+'給水してスタミナ回復！';if(['PR','KZ','SL'].includes(d)&&hit(.4)){res='steal';txt='給水中にボールを奪われた！'}}
  else if(d==='DRINK'&&!aH){heal(AP?'E':'P',25);txt=AP?B.rn+'が給水している間に抜いた！':'給水している間に抜かれた…'}
- else if(aH&&dB){const ea=AP?elK(a):-elK(d),pa=elR(ea,cl(.5+(pA-pD)*1.4-adj,.1,.9),.66,.22);if(R()<pa){n=HS[a]?HS[a].adv:2;txt='必殺技対決を制した！'}else{res='steal';txt='必殺技対決に敗れた…'}}
- else if(aH){if(R()<elR(AP?elK(a):0,cl(pA+.35-adj,.5,.97),.8,.32)){n=HS[a]?HS[a].adv:2;txt='必殺ドリブルで一気に抜き去った！'}else{res='steal';txt='必殺ドリブルを読まれた！'}}
- else if(dB){if(R()<elR(AP?0:elK(d),cl(pD+.22+adj,.4,.95),.72,.2)){res='steal';txt='必殺ブロックでボールを奪った！'}else txt='必殺ブロックをかわした！'}
+ else if(aH&&dB){const ea=AP?elK(a):-elK(d),pa=elR(ea,cl(.5+(pA-pD)*1.4-adj,.1,.9),.74,.16);if(R()<pa){n=HS[a]?HS[a].adv:2;txt='必殺技対決を制した！'}else{res='steal';txt='必殺技対決に敗れた…'}}
+ else if(aH){if(R()<elR(AP?elK(a):0,cl(pA+.35-adj,.5,.97),.87,.25)){n=HS[a]?HS[a].adv:2;txt='必殺ドリブルで一気に抜き去った！'}else{res='steal';txt='必殺ドリブルを読まれた！'}}
+ else if(dB){if(R()<elR(AP?0:elK(d),cl(pD+.22+adj,.4,.95),.8,.15)){res='steal';txt='必殺ブロックでボールを奪った！'}else txt='必殺ブロックをかわした！'}
  else if(a==='CHOU'){res='stay';txt=taunt(side);if(B.sk!=='uranus'&&!AP){}else if(B.sk!=='uranus'){B.ang=Math.min(3,B.ang+1);if(R()<.12){txt+='　カッとなった'+B.rn+'が突き飛ばした！ ファウル！';ended=card('E')}}}
  else if(a==='LONG'){if(['W','U'].includes(d)||(dB&&R()<.6)){res='steal';txt='ロングボールを読まれてカットされた！'}else if(R()<.62){n=2;txt='ロングボールが通った！ 一気に前へ'}else{res='steal';txt='ロングボールが流れて奪われた…'}}
  else if(a==='AO'){res='stay';txt=taunt(side);if(['PR','KZ','SL'].includes(d)&&hit(.45)){res='steal';txt+='…が、煽っている隙に奪われた！'}}
@@ -2352,8 +2352,8 @@ async function shot(side,a,d){
   const side=g.gx<-.3?-1:g.gx>.3?1:0,kg=rd.kg;let rdr='';
   if(kg){if(side===-kg){reach*=rd.fz?(g.click?1:hs?.85:.8):g.click?.8:hs?.6:.52;rdr='win'}else if(side===kg){reach+=.12;rdr='lose'}else reach*=.85}else{if(side===0){reach+=.14;rdr='lose'}}
   if(g.click)reach*=1.35;
-  const eaS=hs&&B.el&&!B.pvp?elAdv(hs.el,B.el):0;if(B.est&&B.est.frz>0)reach*=.85;if(eaS<0)reach=Math.max(reach*1.4,.6);else if(eaS>0)reach*=.9;
-  reach=cl(reach,.08,eaS<0?.85:.75);
+  const eaS=hs&&B.el&&!B.pvp?elAdv(hs.el,B.el):0;if(B.est&&B.est.frz>0)reach*=.85;if(eaS<0)reach=Math.max(reach*1.55,.68);else if(eaS>0)reach*=.82;
+  reach=cl(reach,.08,eaS<0?.9:.75);
   const t1=T*.45,K={x:kg*(g.click&&rd.fz?.22:.5),y:.35};const step=(tx,ty,budget)=>{const dx=tx-K.x,dy=ty-K.y,d=Math.hypot(dx,dy);if(d>0){const m=Math.min(d,budget)/d;K.x+=dx*m;K.y+=dy*m}};
   const ant=cl(.55+dif*.3,.55,.85),ix=cl(g.gix+(g.gx-g.gix)*ant,-1,1),iy=cl(g.giy+(g.gy-g.giy)*ant,0,1);step(ix,iy,Math.max(0,t1-tr)*spk);const K1={...K};step(cl(g.gx,-1,1),cl(g.gy,0,1),(T-Math.max(t1,tr))*spk*(.9+dif*.3));
   if(sty==='pk'&&kg){K.x=kg*.75;K.y=.3;K1.x=kg*.6}
@@ -2375,7 +2375,7 @@ async function shot(side,a,d){
   if(hs){aura('e',col);pose('e','power');lxSteal();await cutin('E',eHn('eHS'));if(R()<.65){const t2=inflict('P',ELAIL[B.el]);if(t2)setTimeout(()=>toast(t2.trim()),400)}}
   const pb=HS[d]&&HS[d].k==='block',pg=HS[d]&&HS[d].k==='gk';
   if(pb){await cutin('P',hsName(d),HS[d].col,d);hsFX(d,'start','P')}
-  let blk=pb?elR(elK(d),cl(.5+(pPw(d)-pA)*1.3,.1,.92),.66,.18):d==='BODY'?.45:d==='SL'?.3:0;if(B.mgB){B.mgB=0;blk=Math.min(.95,blk+.45)}
+  let blk=pb?elR(elK(d),cl(.5+(pPw(d)-pA)*1.3,.1,.92),.74,.13):d==='BODY'?.45:d==='SL'?.3:0;if(B.mgB){B.mgB=0;blk=Math.min(.95,blk+.45)}
   if(R()<blk){sfx('save');pose('e','kick');await mvTo({b:{W:SC.p.W+.02,X:SC.p.X,Y:.05}},300);pose('p','kick');await turnover(pb?'必殺ブロックでシュートを止めた！':'シュートをブロックした！');return}
   SC.pv=false;$('#gkf').hidden=false;$('#gkf').classList.remove('flash2');
   await mvTo({cw:0,e:{W:.25,X:0,Y:0},b:{W:.22,X:.02,Y:0}},450);
