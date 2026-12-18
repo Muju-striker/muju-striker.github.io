@@ -1037,7 +1037,7 @@ const GEN={
 for(const k in GEN)SONGS[k]=genSong(GEN[k]);
 SONGS.battle.hh=SONGS.boss.hh=1;SONGS.boss.stab=SONGS.final.stab=SONGS.battle.stab=1;
 function sndInit(){if(SND.ctx)return;try{const C=window.AudioContext||window.webkitAudioContext;SND.ctx=new C()}catch(e){return}
- const x=SND.ctx;SND.master=x.createGain();SND.master.gain.value=SND.on?.25:0;SND.master.connect(x.destination);
+ const x=SND.ctx;SND.master=x.createGain();SND.master.gain.value=SND.on?.16:0;SND.master.connect(x.destination);
  SND.mg=x.createGain();SND.mg.gain.value=.42;SND.mg.connect(SND.master);SND.sg=x.createGain();SND.sg.gain.value=1.15;SND.sg.connect(SND.master);
  const b=x.createBuffer(1,x.sampleRate*.5,x.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;SND.noise=b;
  SND.timer=setInterval(sched,25)}
@@ -1092,7 +1092,7 @@ const LXD={inf:['∞無限','スタミナが無限。絶対にスタミナ切れ
 const lx=k=>typeof B!=='undefined'&&B&&!B.pvp&&B.s&&(LX[B.s.id]||[]).includes(k);
 function inflict(who,k,n){const o=who==='P'?B.st:B.est;if(!o||o[k]>0)return'';o[k]=n||(who==='P'&&lx('curse')?5:3);ailFX(who,k,(who==='P'?'':'相手が')+AIL[k].n+'になった！');render();return who==='P'?`　${AIL[k].i}${AIL[k].n}になった！`:`　${B.rn}は${AIL[k].i}${AIL[k].n}になった！`}
 const SHOUTS=['いいぞー！','ナイスゴール！','もっとこーい！','最高ー！','いけいけー！','すげぇー！','もう一点！','かっこいいー！','うおおおー！','天才かー！','その調子ー！','やったー！'];
-function shout(){try{if(!SND.on||!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(SHOUTS[Math.floor(Math.random()*SHOUTS.length)]);u.lang='ja-JP';const vs=speechSynthesis.getVoices().filter(v=>/ja/i.test(v.lang));if(vs.length)u.voice=vs[Math.floor(Math.random()*vs.length)];u.pitch=.7+Math.random()*1.1;u.rate=1.05+Math.random()*.35;u.volume=.3;speechSynthesis.speak(u)}catch(e){}}
+function shout(){try{if(!SND.on||!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(SHOUTS[Math.floor(Math.random()*SHOUTS.length)]);u.lang='ja-JP';const vs=speechSynthesis.getVoices().filter(v=>/ja/i.test(v.lang));if(vs.length)u.voice=vs[Math.floor(Math.random()*vs.length)];u.pitch=.7+Math.random()*1.1;u.rate=1.05+Math.random()*.35;u.volume=.2;speechSynthesis.speak(u)}catch(e){}}
 function crowdStop(){const c=SND.crowd;if(!c)return;SND.crowd=null;clearInterval(c.iv);try{speechSynthesis.cancel()}catch(e){}const x=SND.ctx,t=x.currentTime;c.bus.gain.cancelScheduledValues(t);c.bus.gain.setValueAtTime(c.bus.gain.value,t);c.bus.gain.linearRampToValueAtTime(0,t+.9);if(SND.mg){SND.mg.gain.cancelScheduledValues(t);SND.mg.gain.setValueAtTime(SND.mg.gain.value,t);SND.mg.gain.linearRampToValueAtTime(.42,t+1)}setTimeout(()=>c.srcs.forEach(n=>{try{n.stop()}catch(e){}}),1200)}
 function crowdStart(L){if(!SND.ctx||!SND.on)return;crowdStop();L=L||14;const x=SND.ctx,t=x.currentTime+.01,srcs=[];
  if(SND.mg){SND.mg.gain.cancelScheduledValues(t);SND.mg.gain.setValueAtTime(SND.mg.gain.value,t);SND.mg.gain.linearRampToValueAtTime(.1,t+.2)}
@@ -1131,7 +1131,7 @@ function sfx(k,o){if(SND.quiet&&k!=='rumbleOff'&&!(o&&o.force))return;if(SND.cro
   if(rk>=3)ns(t+.15,'highpass',3000,8000,1.2,.08,.7)}
  else if(k==='tap'){tone(t,NOTE('G6'),.07,'triangle',.07,SND.sg,6000);tone(t+.03,NOTE('C7'),.06,'sine',.04,SND.sg,8000)}
  else if(k==='swoosh'){const s=x.createBufferSource(),f=x.createBiquadFilter(),g=x.createGain();s.buffer=SND.noise;f.type='bandpass';f.frequency.setValueAtTime(600,t);f.frequency.exponentialRampToValueAtTime(4000,t+.25);g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);s.connect(f);f.connect(g);g.connect(SND.sg);s.start(t);s.stop(t+.32)}}
-function sndToggle(){SND.on=!SND.on;try{localStorage.setItem('muju-snd',SND.on?'on':'off')}catch(e){}unlock();if(SND.master)SND.master.gain.value=SND.on?.25:0;if(SND.on&&SND.want)bgm(SND.want,true);sndLabel()}
+function sndToggle(){SND.on=!SND.on;try{localStorage.setItem('muju-snd',SND.on?'on':'off')}catch(e){}unlock();if(SND.master)SND.master.gain.value=SND.on?.16:0;if(SND.on&&SND.want)bgm(SND.want,true);sndLabel()}
 function sndLabel(){document.querySelectorAll('.snd').forEach(b=>{b.textContent=SND.on?'♪ 音 ON':'♪ 音 OFF';b.setAttribute('aria-pressed',SND.on)})}
 document.querySelectorAll('.snd').forEach(b=>b.onclick=e=>{e.stopPropagation();sndToggle()});sndLabel();
 const MUS={quiz:'calm',stat:'calm2',gacha:'gacha'};const rescue=()=>{try{if(typeof B!=='undefined'&&B&&B.busy&&!B.over){B.busy=false;keyH=null;$('#mini').hidden=true;$('#cut').hidden=true;SC.gk=false;SC.pv=true;SC.sc=0;SC.cel=0;try{setBallCol();BR.ball.visible=true}catch(e){}try{place();render()}catch(e){}}}catch(e){}};
