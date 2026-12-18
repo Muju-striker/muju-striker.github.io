@@ -2331,7 +2331,7 @@ async function shot(side,a,d){
   reach*=1-.06*(rd.fz||0);if(rd.mg)reach*=rd.mg===2?.6:.8;
   const side=g.gx<-.3?-1:g.gx>.3?1:0,kg=rd.kg;let rdr='';
   if(kg){if(side===-kg){reach*=rd.fz?(hs?.85:.8):hs?.6:.52;rdr='win'}else if(side===kg){reach+=.12;rdr='lose'}else reach*=.85}else{if(side===0){reach+=.14;rdr='lose'}}
-  if(g.click)reach*=1.07;
+  if(g.click)reach*=1.2;
   reach=cl(reach,.08,.75);
   const t1=T*.45,K={x:kg*.5,y:.35};const step=(tx,ty,budget)=>{const dx=tx-K.x,dy=ty-K.y,d=Math.hypot(dx,dy);if(d>0){const m=Math.min(d,budget)/d;K.x+=dx*m;K.y+=dy*m}};
   const ant=cl(.55+dif*.3,.55,.85),ix=cl(g.gix+(g.gx-g.gix)*ant,-1,1),iy=cl(g.giy+(g.gy-g.giy)*ant,0,1);step(ix,iy,Math.max(0,t1-tr)*spk);const K1={...K};step(cl(g.gx,-1,1),cl(g.gy,0,1),(T-Math.max(t1,tr))*spk*(.9+dif*.3));
@@ -2420,8 +2420,8 @@ function swipeShot(keepHS,rd){rd=rd||{kg:0,tell:0};return new Promise(res=>{
  const finish=(auto)=>{if(done)return;let g;
   if(auto){g={gx:(R()-.5)*.6,gy:.25,gix:0,giy:.3,T:.95}}
   else{const s0=pts[0],e=pts[pts.length-1],len=Math.hypot(e.x-s0.x,e.y-s0.y),dur=Math.max(60,e.t-s0.t);
-   if(len<6&&FINE()){const toG0=(x,y)=>[(x-x0)/(x1-x0)*2-1,(y1-y)/(y1-y0)];let[gx,gy]=toG0(e.x,e.y);const jit=(B.shaken?.18:0)+(B.m.glare?.12:0)+.12;gx+=(R()-.5)*jit*2;gy+=(R()-.5)*jit;
-    const v=rd.lock==='pk'?80:210;g={click:1,v,gx,gy,gix:gx,giy:gy,T:cl(1.05-v/420,.36,.95)*cl(1-(G.st.kick-eS('def'))*.006,.8,1.2)}}
+   if(len<6&&FINE()){const toG0=(x,y)=>[(x-x0)/(x1-x0)*2-1,(y1-y)/(y1-y0)];let[gx,gy]=toG0(e.x,e.y);const jit=(B.shaken?.18:0)+(B.m.glare?.12:0)+.18;gx+=(R()-.5)*jit*2;gy+=(R()-.5)*jit;
+    const v=rd.lock==='pk'?80:160;g={click:1,v,gx,gy,gix:gx,giy:gy,T:cl(1.05-v/420,.36,.95)*cl(1-(G.st.kick-eS('def'))*.006,.8,1.2)}}
    else if(len<6){$('#swt').textContent='もっと大きくスワイプ！';pts=null;line.setAttribute('points','');return}
    else{
    const hy=y1-(y1-y0)*cl(.15+len/80,.1,1.25);
