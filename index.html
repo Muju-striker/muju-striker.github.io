@@ -2147,6 +2147,7 @@ function render(){try{$('#battle').classList.toggle('cauto',!!(B&&B.busy&&!B.ove
  $('#bPsub').innerHTML=`スタミナ ${Math.round(B.pSta)} ${'<i class="yc"></i>'.repeat(B.pY)}${ailIc(B.st)}`;$('#bEsub').innerHTML=`${B.ang?`<i class="ailic" style="--ac:${AILC.ang}">😡${B.ang}</i>`:''}${ailIc(B.est)}${'<i class="yc"></i>'.repeat(B.eY)} スタミナ ${Math.round(B.eSta)}`;
  {const pt=$('#pitch'),es=$('#bEsub').parentNode;for(const k of Object.keys(AIL)){pt.classList.toggle('pa-'+k,!!(B.st&&B.st[k]>0));es.classList.toggle('ea-'+k,!!(B.est&&B.est[k]>0)||(k==='ang'&&B.ang>0))}if((B.ang||0)>(B._ang||0)&&!B.pvp)setTimeout(()=>ailFX('E','ang','いかり'+'●'.repeat(B.ang)+' パワーアップ！'),200);B._ang=B.ang||0}
  $('#chips').innerHTML=chips();
+ if(!B.pvp&&B.s&&B.s.id==='moon'&&!G.tutH&&!B.busy&&!B.over){G.tutH=1;save();setTimeout(()=>tutor('hold'),300)}
  const P=B.poss==='P',src=P?ATK:DEF,side=P?'A':'D';let h='',hh='';
  for(const k in HS){const o=HS[k];if(!known(k)||!inDeck(k))continue;if(P&&B.zone===4&&o.k==='drib')continue;if(!P&&B.zone<4&&o.k==='gk')continue;if(P!==(o.k==='shot'||o.k==='drib'))continue;if(o.z&&B.zone<o.z)continue;
   hh+=`<button class="cmd hs" style="--a:${o.col};--b:${(HSV[k]||{}).c2||'#fff'}" data-k="${k}" ${B.busy||B.pSta<o.c||hsLeft(k)<=0?'disabled':''}><span class="hsr">${hsIcon(k)}<b>${hsName(k)}</b></span><span class="elrow">${elTag(o.el)}${elK(k)?`<em class="${elK(k)>0?'adv':'dis'}">${elK(k)>0?'◎有利':'✕不利'}</em>`:''}</span><small>${HK[o.k]}・${o.d}・ス${o.c}・残り${hsLeft(k)}</small><i class="c">${HK[o.k]}・ス${o.c}・残り${hsLeft(k)}</i></button>`}
@@ -2410,7 +2411,8 @@ async function pShotAnim(goal,a,col,g,K1,K,T,kind){
 const FINE=()=>{try{return matchMedia('(hover:hover) and (pointer:fine)').matches}catch(e){return false}};
 function tutor(kind){return new Promise(res=>{const r=$('#res');r.classList.add('on');const pc=FINE();
  const T={shot:['シュートのやり方',pc?'<b>ゴールのねらう所をクリック</b>するとシュート！<br>ボタンを押したままドラッグして弧をえがくと、<b>カーブ</b>がかかる。':'<b>ボールからゴールへ指ですばやくスワイプ</b>するとシュート！<br>速くはらうほど速いボールになる。弧をえがくと<b>カーブ</b>がかかる。','キーパーが体をかたむけている「重心」の<b>逆の隅</b>をねらうと入りやすい。真ん中や、枠の外・ポストぎりぎりには気をつけて。'],
-  keep:['キーパーのやり方','相手がシュートすると、ボールのまわりに<b>輪</b>が出る。<br>輪が<b style="color:#1d8a5a">緑</b>になったら、<b>輪の中を'+(pc?'クリック':'タップ')+'</b>してキャッチ！','早すぎると失敗。ボールはカーブしたり落ちたりするので、よく見て追いかけよう。']}[kind];
+  keep:['キーパーのやり方','相手がシュートすると、ボールのまわりに<b>輪</b>が出る。<br>輪が<b style="color:#1d8a5a">緑</b>になったら、<b>輪の中を'+(pc?'クリック':'タップ')+'</b>してキャッチ！','早すぎると失敗。ボールはカーブしたり落ちたりするので、よく見て追いかけよう。'],
+  hold:['技の説明を見よう',pc?'技のボタンを<b>マウスで長押し</b>すると、その技の<b>くわしい説明</b>が出る。<br>（ふつうにクリックすると技を使うよ）':'技のボタンを<b>指で長押し</b>すると、その技の<b>くわしい説明</b>が出る。<br>（ふつうにタップすると技を使うよ）','画面の上にある丸いラベル（属性・ステージの特徴・状態異常など）も'+(pc?'長押しかマウスを乗せる':'長押しする')+'と説明が見られる。属性の相性もここで確認しよう。']}[kind];
  $('#rBox').innerHTML=`<h2 class="dg" style="color:var(--p)">${T[0]}</h2><p style="font-size:16px;line-height:1.7">${T[1]}</p><p style="font-size:14px">${T[2]}</p><div class="rb" style="margin-top:12px"><button class="btn p" id="tuOk">やってみる！</button></div>`;
  $('#tuOk').onclick=()=>{r.classList.remove('on');res()}})}
 function swipeShot(keepHS,rd){rd=rd||{kg:0,tell:0};return new Promise(res=>{
