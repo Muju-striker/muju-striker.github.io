@@ -2364,7 +2364,7 @@ async function shot(side,a,d){
  if(B.ps>=B.s.g||(B.sudden&&AP)){endMatch(true);return}
  if(!(B.es>=B.s.g||(B.sudden&&!AP)))setTimeout(()=>{if(!B.over)bgm(B.es===B.s.g-1&&B.ps<=B.es&&B.mus!=='final'?'pinch':B.mus)},1800);
  if(B.es>=B.s.g||(B.sudden&&!AP)){endMatch(false);return}
- if(AP){const c=await goalChoice();if(c){await perform(c);await sleep(600)}crowdStop()}
+ if(AP){const c=await goalChoice();if(c){if(B.pvp)pvEv({ev:'perf',id:c});await perform(c);await sleep(600)}crowdStop()}
  B.poss=AP?'E':'P';B.zone=1;B.charge={};B.qt={};say(AP?`${B.rn}のキックオフ`:`${esc(G.name)}のキックオフ`);await goView(500);
 }
 async function pShotAnim(goal,a,col,g,K1,K,T,kind){
@@ -2465,35 +2465,36 @@ function keeperCatch(hs,gk,col,hide,pA,ov){return new Promise(async res=>{
   await tween(220,t=>{SC.b.W=lerp(.045,-.01,t);draw()});$('#gkf').classList.add('flash2');shake()}
  setBallCol();m.hidden=true;$('#glv')&&($('#glv').hidden=true);res({save,msg})})}
 function pv2(){const r=$('#pitch').getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)$('#pitch').scrollIntoView({block:r.height<innerHeight?'center':'start'})}
-async function perform(id){const it=ITEMS[id]||ITEMS.pf_guts;SC.sc=0;SC.cel=1;setBallCol();
- const p=SC.p,x0=p.X;let ang=0,heal=15,calm=0;
+async function perform(id,W='p'){const O=W==='p'?'e':'p';const it=ITEMS[id]||ITEMS.pf_guts;SC.sc=0;SC.cel=1;setBallCol();
+ const p=SC[W],x0=p.X;let ang=0,heal=15,calm=0;
  $('#gfx').innerHTML=`<b style="font-size:clamp(26px,6vw,54px)">${it.n}！</b>`;sfx('cut');
  switch(id){
-  case 'pf_spin':pose('p','power');await mvTo({p:{rot:720,Y:.3}},1100);break;
-  case 'pf_flip':pose('p','power');await mvTo({p:{Y:.45}},300);await mvTo({p:{rot:-360}},600);ang=1;break;
-  case 'pf_float':pose('p','');await mvTo({p:{Y:.65,X:x0+.15,rot:-40}},1400);await mvTo({p:{rot:20}},500);heal=30;break;
-  case 'pf_dance':pose('p','run');for(let i=0;i<4;i++)await mvTo({p:{X:x0+(i%2?-.08:.08),Y:i%2?.05:.15}},260);ang=1;break;
-  case 'pf_cool':pose('p','cool');bub('p','……当然だ');await sleep(1300);heal=35;break;
-  case 'pf_rocket':pose('p','power');spd();await mvTo({p:{Y:1.1}},700);flash('#ff9a3d88');await mvTo({p:{Y:.2,rot:360}},600);break;
-  case 'pf_star':pose('p','power');addDeb(4,true);await mvTo({p:{Y:.6}},500);flash('#ffd23faa');bub('p','星をつかんだ！');await sleep(700);heal=45;break;
-  case 'pf_meteor':pose('p','dive','r');spd();await mvTo({p:{X:x0-.5,Y:.4}},250);await mvTo({p:{X:x0+.5,Y:.05,rot:180}},700);ang=1;heal=45;break;
-  case 'pf_bigbang':pose('p','power');flash('#ffffffee');shake();mvTo({e:{rot:-720,Y:.4}},1200);await mvTo({p:{rot:1080,Y:.5}},1200);bub('p','ビッグバン！');ang=2;heal=999;break;
-  case 'pf_slide':pose('p','dive');spd();await mvTo({p:{X:x0+.4,Y:.02,rot:-30}},800);bub('p','うおおお！');await sleep(500);ang=1;break;
-  case 'pf_bow':pose('p','');bub('p','ありがとうございました');await mvTo({p:{rot:60}},600);await sleep(500);calm=1;heal=10;break;
-  case 'pf_heart':pose('p','power');flash('#ff5fa299');bub('p','♡');await mvTo({p:{Y:.2}},500);await sleep(600);heal=25;break;
-  case 'pf_robot':pose('p','kick');for(let i=0;i<5;i++){pose('p',i%2?'kick':'power');await mvTo({p:{rot:i%2?15:-15}},220)}ang=1;heal=20;break;
-  case 'pf_moon':pose('p','run');await mvTo({p:{X:x0-.45}},1500);bub('p','ポウッ！');await sleep(500);ang=1;heal=30;break;
-  case 'pf_clone':pose('p','power');for(let i=0;i<3;i++){flash('#ffffff66');await mvTo({p:{X:x0+(i-1)*.35,Y:.2}},250)}bub('p','ぶんしん！');await sleep(500);heal=30;break;
-  case 'pf_orbit':pose('p','dive');for(let i=0;i<=8;i++){const a=i/8*Math.PI*2;await mvTo({p:{X:x0+Math.sin(a)*.45,Y:.35+Math.cos(a)*.3,rot:i*45}},170)}heal=45;break;
-  case 'pf_aurora':pose('p','power');for(const c of['#6ff0b088','#3dd6ff88','#b18cff88'])flash(c),await sleep(450);await mvTo({p:{Y:.5}},600);bub('p','きれいだろ？');await sleep(500);heal=45;break;
-  case 'pf_nova':pose('p','power');await mvTo({p:{Y:.6}},500);flash('#ffffffee');shake();addDeb(4,true);bub('p','スーパーノヴァ！');await mvTo({p:{rot:720}},900);ang=1;heal=999;break;
-  case 'pf_crown':pose('p','cool');flash('#ffd23fcc');await mvTo({p:{Y:.45}},700);bub('p','銀河の王はこのおれだ');await sleep(1100);calm=2;heal=999;break;
-  default:pose('p','power');bub('p','よっしゃー！');await sleep(1100);ang=1}
- $('#gfx').innerHTML='';pose('p','');
+  case 'pf_spin':pose(W,'power');await mvTo({[W]:{rot:720,Y:.3}},1100);break;
+  case 'pf_flip':pose(W,'power');await mvTo({[W]:{Y:.45}},300);await mvTo({[W]:{rot:-360}},600);ang=1;break;
+  case 'pf_float':pose(W,'');await mvTo({[W]:{Y:.65,X:x0+.15,rot:-40}},1400);await mvTo({[W]:{rot:20}},500);heal=30;break;
+  case 'pf_dance':pose(W,'run');for(let i=0;i<4;i++)await mvTo({[W]:{X:x0+(i%2?-.08:.08),Y:i%2?.05:.15}},260);ang=1;break;
+  case 'pf_cool':pose(W,'cool');bub(W,'……当然だ');await sleep(1300);heal=35;break;
+  case 'pf_rocket':pose(W,'power');spd();await mvTo({[W]:{Y:1.1}},700);flash('#ff9a3d88');await mvTo({[W]:{Y:.2,rot:360}},600);break;
+  case 'pf_star':pose(W,'power');addDeb(4,true);await mvTo({[W]:{Y:.6}},500);flash('#ffd23faa');bub(W,'星をつかんだ！');await sleep(700);heal=45;break;
+  case 'pf_meteor':pose(W,'dive','r');spd();await mvTo({[W]:{X:x0-.5,Y:.4}},250);await mvTo({[W]:{X:x0+.5,Y:.05,rot:180}},700);ang=1;heal=45;break;
+  case 'pf_bigbang':pose(W,'power');flash('#ffffffee');shake();mvTo({[O]:{rot:-720,Y:.4}},1200);await mvTo({[W]:{rot:1080,Y:.5}},1200);bub(W,'ビッグバン！');ang=2;heal=999;break;
+  case 'pf_slide':pose(W,'dive');spd();await mvTo({[W]:{X:x0+.4,Y:.02,rot:-30}},800);bub(W,'うおおお！');await sleep(500);ang=1;break;
+  case 'pf_bow':pose(W,'');bub(W,'ありがとうございました');await mvTo({[W]:{rot:60}},600);await sleep(500);calm=1;heal=10;break;
+  case 'pf_heart':pose(W,'power');flash('#ff5fa299');bub(W,'♡');await mvTo({[W]:{Y:.2}},500);await sleep(600);heal=25;break;
+  case 'pf_robot':pose(W,'kick');for(let i=0;i<5;i++){pose(W,i%2?'kick':'power');await mvTo({[W]:{rot:i%2?15:-15}},220)}ang=1;heal=20;break;
+  case 'pf_moon':pose(W,'run');await mvTo({[W]:{X:x0-.45}},1500);bub(W,'ポウッ！');await sleep(500);ang=1;heal=30;break;
+  case 'pf_clone':pose(W,'power');for(let i=0;i<3;i++){flash('#ffffff66');await mvTo({[W]:{X:x0+(i-1)*.35,Y:.2}},250)}bub(W,'ぶんしん！');await sleep(500);heal=30;break;
+  case 'pf_orbit':pose(W,'dive');for(let i=0;i<=8;i++){const a=i/8*Math.PI*2;await mvTo({[W]:{X:x0+Math.sin(a)*.45,Y:.35+Math.cos(a)*.3,rot:i*45}},170)}heal=45;break;
+  case 'pf_aurora':pose(W,'power');for(const c of['#6ff0b088','#3dd6ff88','#b18cff88'])flash(c),await sleep(450);await mvTo({[W]:{Y:.5}},600);bub(W,'きれいだろ？');await sleep(500);heal=45;break;
+  case 'pf_nova':pose(W,'power');await mvTo({[W]:{Y:.6}},500);flash('#ffffffee');shake();addDeb(4,true);bub(W,'スーパーノヴァ！');await mvTo({[W]:{rot:720}},900);ang=1;heal=999;break;
+  case 'pf_crown':pose(W,'cool');flash('#ffd23fcc');await mvTo({[W]:{Y:.45}},700);bub(W,'銀河の王はこのおれだ');await sleep(1100);calm=2;heal=999;break;
+  default:pose(W,'power');bub(W,'よっしゃー！');await sleep(1100);ang=1}
+ $('#gfx').innerHTML='';pose(W,'');
+ if(W!=='p'){await mvTo({[W]:{rot:0,Y:0,X:x0},[O]:{rot:0,Y:.06}},400);SC.cel=0;return}
  B.pSta=Math.min(G.st.sta,B.pSta+heal);let t='テンションが上がってスタミナ回復！';
  {const X=({pf_spin:{cure:1},pf_flip:{edr:15},pf_dance:{shot:1},pf_cool:{blk:1},pf_rocket:{charge:1},pf_star:{coin:50},pf_meteor:{eburn:1},pf_bigbang:{edr:40},pf_slide:{edr:10},pf_heart:{cure:1},pf_robot:{epar:1},pf_moon:{shot:1},pf_clone:{free:1},pf_orbit:{blk:1,coin:30},pf_aurora:{cure:1,efrz:1},pf_nova:{eburn:1,edr:20},pf_crown:{shot:2,coin:100},pf_guts:{}})[id]||{};if(X.cure){B.st={burn:0,frz:0,par:0,cnf:0};B.poison=0;B.shaken=0;t+=' 状態異常が治った！'}if(X.edr){B.eSta=Math.max(0,B.eSta-X.edr);t+=` ${B.rn}のスタミナ-${X.edr}！`}if(X.shot){B.mgA=Math.max(B.mgA||0,X.shot);t+=X.shot>1?' 次のシュートがかなり入りやすい！':' 次のシュートが入りやすい！'}if(X.blk){B.mgB=1;t+=' 次の相手シュートを止めやすい！'}if(X.charge){B.charge.P=1;t+=' 次のシュートが強力に！'}if(X.coin){G.coin=(G.coin||0)+X.coin;t+=` コイン+${X.coin}！`}if(X.free){B.freeHS=1;t+=' 次の必殺技のスタミナがタダ！'}if(X.eburn)t+=inflict('E','burn');if(X.epar)t+=inflict('E','par');if(X.efrz)t+=inflict('E','frz')}
  if(ang&&B.sk!=='uranus'){B.ang=Math.min(3,B.ang+ang*(B.sk==='pluto'?2:1));t+=` ${B.rn}が怒った！`}if(calm&&B.ang){B.ang=Math.max(0,B.ang-calm);t+=` ${B.rn}の怒りが静まった`}
- say(it.n+'！ '+t);await mvTo({p:{rot:0,Y:0,X:x0},e:{rot:0,Y:.06}},400);SC.cel=0}
+ say(it.n+'！ '+t);await mvTo({[W]:{rot:0,Y:0,X:x0},[O]:{rot:0,Y:.06}},400);SC.cel=0}
 function goalChoice(){return new Promise(r=>{const m=$('#mini');m.onpointerdown=m.onpointermove=m.onpointerup=null;m.style.touchAction='';m.className='mini soft';m.hidden=false;pv2();let done=0;const fin=v=>{if(done)return;done=1;m.hidden=true;r(v)};setTimeout(()=>fin(false),7000);const ps=perfSet();m.innerHTML=`<div class="mt">どのパフォーマンスをする？</div><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">${ps.map((k,i)=>`<button class="btn p gcp" data-k="${k}" ${i?'':'id="gcYes"'}>${ITEMS[k].n}<small style="display:block;font-size:10px">${ITEMS[k].v.d}</small></button>`).join('')}<button class="btn w" id="gcNo">すぐ戻る</button></div>`;
  m.querySelectorAll('.gcp').forEach(b=>b.onclick=b.onpointerup=()=>fin(b.dataset.k));$('#gcNo').onclick=$('#gcNo').onpointerup=()=>fin(false)})}
 function gauge(w,speed){return new Promise(res=>{const m=$('#mini');m.className='mini soft';m.hidden=false;pv2();pose('p','power');
@@ -2612,6 +2613,7 @@ async function pvPlay(e){
  if(e.ev==='cut'){await cutin(e.w==='P'?'E':'P',e.nm,e.col,e.k);return}
 if(e.ev==='drib'){const dd=e.d==='eHB'&&PB.lastMine?PB.lastMine.k:e.d;say(`${esc(B.rn)}の <b>${labE(e.a)}</b>${e.txt?'　'+e.txt:''}`);await animDrib('E',e.a,dd,e.res);return}
  if(e.ev==='shot'){await pvKeep(e);return}
+ if(e.ev==='perf'){await perform(e.id,'e');return}
  if(e.ev==='goal'){jingle(e.mine?'ouch':'goal');$('#gfx').innerHTML='<b>GOAL!!</b>';shake();await sleep(1200);$('#gfx').innerHTML='';return}
  if(e.ev==='end'){const n=e.snap;const was={ps:B.ps,es:B.es};pvApply(n);
   SC.pv=true;SC.gk=false;BR.ball.visible=true;$('#gkf').hidden=true;$('#mini').hidden=true;aura('p');aura('e');pose('p','');pose('e','');
