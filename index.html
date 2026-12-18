@@ -2316,9 +2316,9 @@ async function shot(side,a,d){
   if(sty==='dr'){if(g.gy>.55)reach-=.1;else if(g.gy<.35)reach+=.06}
   if(sty==='pw'&&keepHS)reach-=.07;if(sty==='oh')reach-=.06;if(sty==='pk')reach=rd.kg?reach*.4:reach+.35;
   let wkh=false;if(rd.weak&&sty===rd.weak&&!(sty==='dr'&&g.gy<.45)){reach*=.62;wkh=true}
-  reach*=1-.14*(rd.fz||0);if(rd.mg)reach*=rd.mg===2?.6:.8;
+  reach*=1-.06*(rd.fz||0);if(rd.mg)reach*=rd.mg===2?.6:.8;
   const side=g.gx<-.3?-1:g.gx>.3?1:0,kg=rd.kg;let rdr='';
-  if(kg){if(side===-kg){reach*=hs?.6:.52;rdr='win'}else if(side===kg){reach+=.12;rdr='lose'}else reach*=.85}else{if(side===0){reach+=.14;rdr='lose'}}
+  if(kg){if(side===-kg){reach*=rd.fz?(hs?.78:.7):hs?.6:.52;rdr='win'}else if(side===kg){reach+=.12;rdr='lose'}else reach*=.85}else{if(side===0){reach+=.14;rdr='lose'}}
   if(g.click)reach*=1.07;
   reach=cl(reach,.08,.75);
   const t1=T*.45,K={x:kg*.5,y:.35};const step=(tx,ty,budget)=>{const dx=tx-K.x,dy=ty-K.y,d=Math.hypot(dx,dy);if(d>0){const m=Math.min(d,budget)/d;K.x+=dx*m;K.y+=dy*m}};
