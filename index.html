@@ -1814,7 +1814,7 @@ function startQuiz(k){
    $('#qFb').textContent=o.ok?'正解！':'ざんねん…正解は「'+ops.find(x=>x.ok).t+'」';
    setTimeout(()=>{i++;if(i<3)draw();else finish()},1300)})};
  const finish=()=>{
-  if(score>=2){jingle('pass');G.coin=(G.coin||0)+150;G.tier=k;const ups=addExp(40);const bonusT=score===3&&pool().length&&R()<.5;if(bonusT)G.lpend=(G.lpend||0)+1;save();
+  if(score>=2){jingle('pass');G.coin=(G.coin||0)+150;G.tier=k;const ups=addExp(40);const bonusT=score===3&&pool().length&&R()<2/3;if(bonusT)G.lpend=(G.lpend||0)+1;save();
    $('#qBox').innerHTML=`<h2>合格！ ${score}/3</h2><p class="qq" style="margin-top:12px">${TIERS[k].rk}が完成した！　★スターコイン +150${score===3?(bonusT?'<br><span style="color:var(--p)">全問正解ボーナス！ 技を1つ選んで覚えられる</span>':'<br>全問正解！ でも技ボーナスは出なかった…'):''}</p><button class="btn p" id="qOk">ロケットを見に行く</button>`;
    $('#qOk').onclick=async()=>{await story([TIERS[k].st],TIERS[k].ch);if(ups.length)toast('レベルアップ！ Lv.'+G.lv);renderMap();show('map')};
   }else{$('#qBox').innerHTML=`<h2>不合格… ${score}/3</h2><p class="qq" style="margin-top:12px">問題は毎回入れ替わるよ。もう一度チャレンジ！</p><div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn p" id="qRe">もう一度受ける</button><button class="btn w" id="qBk">マップへ</button></div>`;
