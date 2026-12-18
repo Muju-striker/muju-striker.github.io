@@ -2352,13 +2352,13 @@ async function shot(side,a,d){
   if(sty==='dr'){if(g.gy>.55)reach-=.1;else if(g.gy<.35)reach+=.06}
   if(sty==='pw'&&keepHS)reach-=.07;if(sty==='oh')reach-=.06;if(sty==='pk')reach=rd.kg?reach*.4:reach+.35;
   let wkh=false;if(rd.weak&&sty===rd.weak&&!(sty==='dr'&&g.gy<.45)){reach*=.62;wkh=true}
-  reach*=1-(g.click?.04:.06)*(rd.fz||0);if(rd.mg)reach*=rd.mg===2?.6:.8;
+  reach*=1-(g.click?.06:.06)*(rd.fz||0);if(rd.mg)reach*=rd.mg===2?.6:.8;
   const side=g.gx<-.3?-1:g.gx>.3?1:0,kg=rd.kg;let rdr='';
   if(kg){if(side===-kg){reach*=rd.fz?(g.click?1:hs?.85:.8):g.click?.8:hs?.6:.52;rdr='win'}else if(side===kg){reach+=.12;rdr='lose'}else reach*=.85}else{if(side===0){reach+=.14;rdr='lose'}}
   if(g.click)reach*=1.12;
   const eaS=hs&&B.el&&!B.pvp?elAdv(hs.el,B.el):0;if(B.est&&B.est.frz>0)reach*=.85;if(eaS<0)reach=Math.max(reach*1.55,.68);else if(eaS>0)reach*=.82;
   reach=cl(reach,.08,eaS<0?.9:.75);
-  const t1=T*.45,K={x:kg*(g.click&&rd.fz?.3:.5),y:.35};const step=(tx,ty,budget)=>{const dx=tx-K.x,dy=ty-K.y,d=Math.hypot(dx,dy);if(d>0){const m=Math.min(d,budget)/d;K.x+=dx*m;K.y+=dy*m}};
+  const t1=T*.45,K={x:kg*(g.click&&rd.fz?.4:.5),y:.35};const step=(tx,ty,budget)=>{const dx=tx-K.x,dy=ty-K.y,d=Math.hypot(dx,dy);if(d>0){const m=Math.min(d,budget)/d;K.x+=dx*m;K.y+=dy*m}};
   const ant=cl(.55+dif*.3,.55,.85),ix=cl(g.gix+(g.gx-g.gix)*ant,-1,1),iy=cl(g.giy+(g.gy-g.giy)*ant,0,1);step(ix,iy,Math.max(0,t1-tr)*spk);const K1={...K};step(cl(g.gx,-1,1),cl(g.gy,0,1),(T-Math.max(t1,tr))*spk*(.9+dif*.3));
   if(sty==='pk'&&kg){K.x=kg*.75;K.y=.3;K1.x=kg*.6}
   if(BR.ec)BR.ec.tilt=0;const dist=Math.hypot(g.gx-K.x,g.gy-K.y);B.charge.P=0;B.qt.P=0;
@@ -2437,7 +2437,7 @@ function swipeShot(keepHS,rd){rd=rd||{kg:0,tell:0};return new Promise(res=>{
  fb.onclick=e=>{e.stopPropagation();if(pts||done||fb.disabled)return;B.pSta-=30;rd.fz=(rd.fz||0)+1;
   $('#bPs').style.width=cl(B.pSta/G.st.sta*100,0,100)+'%';$('#bPsub').innerHTML=`スタミナ ${Math.round(B.pSta)}`;
   sfx('swoosh');pose('p','kick');setTimeout(()=>pose('p','power'),250);
-  rd.kg=R()<.5?-1:1;rd.tell=rd.kg;rd.sure=1;{const r=R();if(FINE()?r<.38:r<.35){rd.kg=0;rd.fk=1}else if(FINE()&&r<.76){rd.kg=-rd.tell;rd.fk=1}}
+  rd.kg=R()<.5?-1:1;rd.tell=rd.kg;rd.sure=1;{const r=R();if(FINE()?r<.44:r<.35){rd.kg=0;rd.fk=1}else if(FINE()&&r<.84){rd.kg=-rd.tell;rd.fk=1}}
   $('#swt').textContent=rd.fz>1?'さらにゆさぶった！ フラフラだ':'フェイント成功！';
   SC.e.X=rd.tell*(.25+.08*rd.fz);if(BR.ec)BR.ec.tilt=-rd.tell*(.5+.15*rd.fz);draw();showRd();fUpd()};
  $('#feint').onpointerdown=e=>e.stopPropagation();
@@ -2447,7 +2447,7 @@ function swipeShot(keepHS,rd){rd=rd||{kg:0,tell:0};return new Promise(res=>{
   if(auto){g={gx:(R()-.5)*.6,gy:.25,gix:0,giy:.3,T:.95}}
   else{const s0=pts[0],e=pts[pts.length-1],len=Math.hypot(e.x-s0.x,e.y-s0.y),dur=Math.max(60,e.t-s0.t);
    if(len<6&&FINE()){const toG0=(x,y)=>[(x-x0)/(x1-x0)*2-1,(y1-y)/(y1-y0)];let[gx,gy]=toG0(e.x,e.y);const jit=(B.shaken?.18:0)+(B.m.glare?.12:0)+.18;gx+=(R()-.5)*jit*2;gy+=(R()-.5)*jit;
-    const v=rd.lock==='pk'?80:50;g={click:1,v,gx,gy,gix:gx,giy:gy,T:(rd.lock==='pk'?cl(1.05-v/420,.36,.95):1)*cl(1-(G.st.kick-eS('def'))*.006,.95,1.2)}}
+    const v=rd.lock==='pk'?80:50;g={click:1,v,gx,gy,gix:gx,giy:gy,T:(rd.lock==='pk'?cl(1.05-v/420,.36,.95):.88)*cl(1-(G.st.kick-eS('def'))*.006,.95,1.2)}}
    else if(len<6){$('#swt').textContent='もっと大きくスワイプ！';pts=null;line.setAttribute('points','');return}
    else{
    const hy=y1-(y1-y0)*cl(.15+len/80,.1,1.25);
