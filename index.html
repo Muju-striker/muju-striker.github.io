@@ -1342,7 +1342,7 @@ const EARTH={id:'earth',n:'地球',k:'p',c:['#5fc8ff','#1f6fd1']};
 const NEB=[[300,'#3dd6ff','ホーム'],[480,'#c4c0d8','第1章 月'],[850,'#ff8a5c','第2章 熱き惑星'],[1280,'#ffb36b','第3章 巨人の星'],[1820,'#3fb3c9','第4章 太陽系の果て'],[2530,'#9fe6ff','第5章 星々の海'],[3110,'#ff9b6b','第6章 星座の神々'],[3930,'#ffd36b','第7章 黄道十二星座'],[5060,'#7a5cff','第8章 銀河の深淵'],[5780,'#ff5fa2','最終章']];
 const mx=x=>x/10,mz=y=>(y-700)/10;
 const RAD={earth:6,moon:3.5,jupiter:7.5,saturn:6,sun:9,bh:6};
-function DIF(i){const g=ST.findIndex(x=>x.id==='gemini');return i<=g?i/(g+1):Math.min(1.2,.94+(i-g)*.013)}
+function DIF(i){const g=ST.findIndex(x=>x.id==='gemini');return i<=g?i/(g+1):Math.min(1.45,.94+(i-g)*.013+(ST[i]&&ST[i].t>=8?.12+(i-g-11)*.012:0))}
 function avail(i){const s=ST[i];return s.t<=G.tier&&(i===0||G.cl[ST[i-1].id])}
 function clsAvail(k){return k===G.tier+1&&(k===1||ST.filter(s=>s.t===k-1).every(s=>G.cl[s.id]))}
 function objective(){
@@ -2061,7 +2061,7 @@ let bl=0;function bLoop(now){if(!$('#battle').classList.contains('on')||!BR){bl=
 /* ===== バトル ===== */
 let B=null,keyH=null;
 addEventListener('keydown',e=>{if(keyH)keyH(e)});
-function eS(k){if(B.pvp)return +((B.op&&B.op.st||{})[k])||10;const s=B.s;let v=8+s.lv*1.3+B.ang*(s.sk==='pluto'?3:2);
+function eS(k){if(B.pvp)return +((B.op&&B.op.st||{})[k])||10;const s=B.s;let v=8+s.lv*1.3+(s.t>=8?(s.lv-44)*1.3:0)+B.ang*(s.sk==='pluto'?3:2);
  if(s.sk==='vega'&&B.turn>=7)v+=6;if(s.sk==='betel'&&(B.eSta<50||B.es<B.ps))v+=5;if(s.sk==='polaris'&&k==='def')v+=6;return v}
 const EHK={eHS:'shot',eHD:'drib',eHB:'block',eHK:'gk'};
 {const WO='EB KP SY2 IN EL HB CC EM SW'.split(' ');for(const k in HS)HS[k].el=WO.includes(k)?'wood':elOf(HS[k].col);
@@ -2078,7 +2078,7 @@ const labE=k=>k==='R'?'左に抜く':k==='L'?'右に抜く':lab(k,1);
 
 function startBattle(i){
  const s=ST[i];
- B={st:{burn:0,frz:0,par:0,cnf:0},est:{burn:0,frz:0,par:0},el:s.el,mgL:((ITEMS[G.wear&&G.wear.mgr]||{v:{n:0}}).v.n)||0,lim:40,i,s,rep:REP[s.id],rn:REP[s.id].nm,m:s.m,sk:s.sk,ps:0,es:0,turn:1,poss:'P',zone:1,pSta:G.st.sta,eSta:120+s.lv*5,eMax:120+s.lv*5,pY:0,eY:0,ang:0,shaken:0,poison:0,charge:{},qt:{},jupUsed:0,nova:0,lastEA:null,lastED:null,dirUse:{R:0,L:0,U:0},busy:true,over:false,sudden:false,wind:'R',line:'R',block:null,day:true};
+ B={st:{burn:0,frz:0,par:0,cnf:0},est:{burn:0,frz:0,par:0},el:s.el,mgL:((ITEMS[G.wear&&G.wear.mgr]||{v:{n:0}}).v.n)||0,lim:40,i,s,rep:REP[s.id],rn:REP[s.id].nm,m:s.m,sk:s.sk,ps:0,es:0,turn:1,poss:'P',zone:1,pSta:G.st.sta,eSta:(120+s.lv*5)*(s.t>=8?1.3:1),eMax:(120+s.lv*5)*(s.t>=8?1.3:1),pY:0,eY:0,ang:0,shaken:0,poison:0,charge:{},qt:{},jupUsed:0,nova:0,lastEA:null,lastED:null,dirUse:{R:0,L:0,U:0},busy:true,over:false,sudden:false,wind:'R',line:'R',block:null,day:true};
  $('#bPn').textContent=`地球代表 ${G.name}（Lv.${G.lv}）`;$('#bEn').textContent=`${s.n}代表 ${B.rn}（Lv.${s.lv}）`;
  if(!battleInit()){toast('この端末では3D表示ができませんでした');return}
  setStage3D(s);SC.pv=true;SC.flash=0;
