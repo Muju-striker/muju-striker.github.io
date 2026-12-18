@@ -53,5 +53,13 @@
    }
   };
  }
- window.FB_ROOM = { available: () => !!(CFG && CFG.databaseURL), join };
+ window.FB_ROOM = { available: () => !!(CFG && CFG.databaseURL), join, _db: getDb };
+})();
+/* セーブコード（短いコードでFirebaseに保存） */
+(function(){
+ const CFG=window.FB_CONFIG;const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+ async function db(){if(!window.FB_ROOM||!CFG)throw 0;return (await window.FB_ROOM._db())}
+ window.FB_SAVE={available:()=>!!(CFG&&CFG.databaseURL),
+  async put(json){const d=await db();for(let i=0;i<5;i++){let id='';const r=crypto.getRandomValues(new Uint8Array(6));for(const x of r)id+=A[x%A.length];const ref=d.ref('saves/'+id);const s=await ref.get();if(s.exists())continue;await ref.set({g:json,t:firebase.database.ServerValue.TIMESTAMP});return id}return null},
+  async get(id){const d=await db();const s=await d.ref('saves/'+id).get();const v=s.val();return v&&v.g||null}};
 })();

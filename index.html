@@ -138,7 +138,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3
     <canvas id="mcv"></canvas><div class="mlab" id="mlab"></div>
     <div class="mhud">
       <div class="me"><div class="av" id="mAv"></div><div><b id="mName"></b>　<span class="dg" id="mLv"></span>　<span id="mCoin" style="font-weight:800;color:var(--y)"></span><div class="xp"><i id="mXp"></i></div></div></div>
-      <div class="mbtn"><span class="rk" id="mRk"></span><button class="btn p" id="bPvp">PvP対戦</button><button class="btn w snd" type="button"></button><button class="btn c" id="bWarp" hidden>ワープ</button><button class="btn w" id="bStat">ステータス・技</button><button class="btn c" id="bDeck">技セット</button></div>
+      <div class="mbtn"><span class="rk" id="mRk"></span><button class="btn p" id="bPvp">PvP対戦</button><button class="btn w snd" type="button"></button><button class="btn c" id="bWarp" hidden>ワープ</button><button class="btn w" id="bStat">ステータス・技</button><button class="btn c" id="bDeck">技セット</button><button class="btn w" id="bSave">💾 セーブコード</button></div>
     </div>
     <div class="obj" id="mObj"><span id="mObjT"></span><button id="mObjB">目標へ飛ぶ</button></div>
     <div class="pad" id="pad"><span></span><button data-v="0,-1" aria-label="上">▲</button><span></span><button data-v="-1,0" aria-label="左">◀</button><span></span><button data-v="1,0" aria-label="右">▶</button><span></span><button data-v="0,1" aria-label="下">▼</button><span></span></div>
@@ -1148,13 +1148,23 @@ const CSP=(async()=>{try{
  catch(e){cloudMsg(window.FB_CONFIG?'このブラウザに自動セーブしています。別の端末で続けるときは「セーブコード」を使ってね。':'このブラウザだけに保存しています。Claudeにサインインして開くと、アカウントに自動セーブされます。')}
  CS.checked=true;contBtn()})();
 const codeOf=g=>'MUJU1:'+btoa(unescape(encodeURIComponent(JSON.stringify(g))));
+const b64u=u8=>{let s='';for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const ub64u=t=>{const s=atob(t.replace(/-/g,'+').replace(/_/g,'/'));const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
+async function zip(str,de){const cs=de?new DecompressionStream('deflate-raw'):new CompressionStream('deflate-raw');const st=new Blob([de?str:new TextEncoder().encode(str)]).stream().pipeThrough(cs);return new Uint8Array(await new Response(st).arrayBuffer())}
+async function codeOf2(g){const j=JSON.stringify(g);
+ try{if(window.FB_SAVE&&window.FB_SAVE.available()){const id=await Promise.race([window.FB_SAVE.put(j),sleep(8000).then(()=>null)]);if(id)return 'MUJU-'+id}}catch(e){}
+ try{return 'MUJU2:'+b64u(await zip(j))}catch(e){return codeOf(g)}}
+async function parseCode2(t){t=String(t).trim().replace(/\s+/g,'');const ok=g=>g&&typeof g==='object'&&g.st&&g.lv?g:null;
+ try{const m=t.match(/^MUJU-?([A-Za-z0-9]{6})$/i);if(m){if(!window.FB_SAVE||!window.FB_SAVE.available())return null;const j=await window.FB_SAVE.get(m[1].toUpperCase());return j?ok(JSON.parse(j)):null}}catch(e){return null}
+ try{const m=t.match(/^MUJU2:([A-Za-z0-9_-]+)$/);if(m){const u=await zip(ub64u(m[1]),1);return ok(JSON.parse(new TextDecoder().decode(u)))}}catch(e){return null}
+ return parseCode(t)}
 const parseCode=t=>{try{const m=String(t).trim().match(/^MUJU1:([A-Za-z0-9+/=]+)$/);if(!m)return null;const g=JSON.parse(decodeURIComponent(escape(atob(m[1]))));return g&&typeof g==='object'&&g.st&&g.lv?g:null}catch(e){return null}};
 function codeIn(){return new Promise(res=>{const r=$('#res');r.classList.add('on');
- $('#rBox').innerHTML=`<h2 class="dg" style="color:var(--p)">引き継ぎコード</h2><p>控えておいたコードを貼り付けてね</p><textarea id="cdIn" rows="5" style="width:100%;font:14px monospace;border:3px solid #2a1a5e;border-radius:12px;padding:8px" aria-label="引き継ぎコード"></textarea><div class="rb" style="margin-top:12px"><button class="btn p" id="cdOk">読み込む</button><button class="btn w" id="cdNo">やめる</button></div>`;
- $('#cdOk').onclick=()=>{const g=parseCode($('#cdIn').value);if(!g){toast('コードが正しくないみたい');return}r.classList.remove('on');res(g)};$('#cdNo').onclick=()=>{r.classList.remove('on');res(null)}})}
+ $('#rBox').innerHTML=`<h2 class="dg" style="color:var(--p)">引き継ぎコード</h2><p>控えておいたコードを貼り付けてね</p><textarea id="cdIn" rows="3" placeholder="例：MUJU-AB12CD" style="width:100%;font:14px monospace;border:3px solid #2a1a5e;border-radius:12px;padding:8px" aria-label="引き継ぎコード"></textarea><div class="rb" style="margin-top:12px"><button class="btn p" id="cdOk">読み込む</button><button class="btn w" id="cdNo">やめる</button></div>`;
+ $('#cdOk').onclick=async()=>{const b=$('#cdOk');b.disabled=true;const g=await parseCode2($('#cdIn').value);b.disabled=false;if(!g){toast('コードが正しくないみたい');return}r.classList.remove('on');res(g)};$('#cdNo').onclick=()=>{r.classList.remove('on');res(null)}})}
 $('#bCode').onclick=async()=>{const g=await codeIn();if(!g)return;G=fixG(g);sv=G;save();toast('引き継ぎ完了！');if(!G.gender){G.gender=await askGender();G.wear.hair=HB(G.gender);save()}renderMap();show('map')};
-function codeOut(){const c=codeOf(G),r=$('#res');r.classList.add('on');
- $('#rBox').innerHTML=`<h2 class="dg" style="color:var(--p)">セーブコード</h2><p>このコードをコピーして、LINEのメモなどに保存しておこう。ほかのスマホやブラウザ、Claudeの中で開いたときも、タイトル画面の「セーブコードで続きから」に貼り付ければ今のデータで遊べる。<br><b>※コードはその時点のデータ。遊んだら、やめる前に出し直してね。他の人には教えないでね。</b></p><textarea id="cdOut" rows="5" readonly style="width:100%;font:12px monospace;border:3px solid #2a1a5e;border-radius:12px;padding:8px" aria-label="セーブコード"></textarea><div class="rb" style="margin-top:12px"><button class="btn p" id="cdCp">コピーする</button><button class="btn w" id="cdCl">とじる</button></div>`;
+async function codeOut(){const r=$('#res');r.classList.add('on');$('#rBox').innerHTML='<p>セーブコードを作っています…</p>';const c=await codeOf2(G);const short=c.length<20;
+ $('#rBox').innerHTML=`<h2 class="dg" style="color:var(--p)">セーブコード</h2><p>このコードをコピーして、LINEのメモなどに保存しておこう。ほかのスマホやブラウザ、Claudeの中で開いたときも、タイトル画面の「セーブコードで続きから」に入れれば今のデータで遊べる。<br><b>※コードはその時点のデータ。遊んだら、やめる前に出し直してね。他の人には教えないでね。</b></p><textarea id="cdOut" rows="${short?1:4}" readonly style="width:100%;font:${short?'800 26px':'12px'} monospace;text-align:${short?'center':'left'};border:3px solid #2a1a5e;border-radius:12px;padding:8px" aria-label="セーブコード"></textarea><div class="rb" style="margin-top:12px"><button class="btn p" id="cdCp">コピーする</button><button class="btn w" id="cdCl">とじる</button></div>`;
  $('#cdOut').value=c;$('#cdCp').onclick=async()=>{const t=$('#cdOut');try{await navigator.clipboard.writeText(c);toast('コピーしたよ！')}catch(e){t.focus();t.select();try{document.execCommand('copy');toast('コピーしたよ！')}catch(e2){toast('長押しでコピーしてね')}}};$('#cdCl').onclick=()=>r.classList.remove('on')}
 $('#bNew').onclick=async()=>{const n=$('#nm').value.trim().slice(0,8);if(!CS.checked){$('#bNew').disabled=true;$('#bNew').textContent='セーブを確認中…';await Promise.race([CSP,sleep(26000)]);if(sv&&!$('#bNew').dataset.ok){$('#bNew').disabled=false;$('#bNew').textContent='セーブがあるよ。本当にはじめから？';$('#bNew').dataset.ok=1;return}$('#bNew').disabled=false;$('#bNew').textContent='はじめから'}if(sv&&!$('#bNew').dataset.ok){$('#bNew').dataset.ok=1;$('#bNew').textContent='本当にはじめから？';return}
  newGame(n);G.gender=await askGender();G.wear=BASEWEAR(G.gender);save();
@@ -1434,7 +1444,7 @@ function panel(id){const p=$('#mPanel');if(!id){p.hidden=true;return}
  const i=ST.findIndex(s=>s.id===id),s=ST[i],r=REP[id],ok=avail(i),c=G.cl[id];
  p.innerHTML=`<div class="pa">${hum(r,false,false,true)}</div><h3>${s.n}　代表 ${r.nm}</h3><p>Lv.${s.lv}・${ELS[s.el].i}・${s.tr}：${s.trd}</p><p>特殊能力「${s.skn}」：${s.skd}</p><div class="pb">${ok?`<button class="btn p" id="pGo">${c?'もう一度試合する':'着陸して試合する！'}</button>`:`<span style="font-weight:800">${s.t>G.tier?`授業「${TIERS[s.t].cls}」に合格すると挑戦できる`:'ひとつ前の星をクリアしよう'}</span>`}</div>`;
  p.hidden=false;layMap();if(ok)$('#pGo').onclick=()=>{G.pos={x:M.x,y:M.y};save();travel(i)}}
-$('#bStat').onclick=()=>{renderStat();show('stat')};$('#bDeck').onclick=()=>{renderDeck();show('stat')};
+$('#bStat').onclick=()=>{renderStat();show('stat')};$('#bSave').onclick=()=>codeOut();$('#bDeck').onclick=()=>{renderDeck();show('stat')};
 $('#bPvp').onclick=()=>openPvp();
 
 /* ===== ステータス ===== */
@@ -2305,6 +2315,7 @@ async function shot(side,a,d){
   if(B.pvp){rd.kg=0;rd.tell=0;rd.weak=null}
   SC.e.X=rd.tell*.15;if(BR.ec)BR.ec.tilt=-rd.tell*.35;draw();
   if(a==='OHK')rd.lock='oh';if(a==='PNK')rd.lock='pk';
+  if(!B.pvp&&B.s&&B.s.id==='moon'&&!G.tutS){G.tutS=1;save();await tutor('shot')}
   const g=await swipeShot(keepHS,rd);const sty=rd.lock||rd.style||'n';
   if(sty==='kn'){g.gx+=(R()-.5)*.22;g.gy+=(R()-.5)*.16}else if(sty==='pw'){g.gx+=(R()-.5)*.44;g.gy+=(R()-.5)*.34;B.pSta=Math.max(0,B.pSta-5)}else if(sty==='oh'){g.gx+=(R()-.5)*.3;g.gy+=(R()-.5)*.24;B.pSta=Math.max(0,B.pSta-8);pose('p','dive');sfx('swoosh')}else if(sty==='pk'){g.gx=g.gx*.15;g.gy=cl(g.gy,.35,.75);g.gix=g.gx;g.giy=g.gy}
   if(Math.abs(g.gx)>1||g.gy>1||g.gy<0)g.on=false;
@@ -2352,6 +2363,7 @@ async function shot(side,a,d){
   if(R()>on){await eShotAnim('miss','C',col);await turnover(`${B.rn}のシュートは枠を外れた！`);return}
   if(pg)await cutin('P',hsName(d),HS[d].col,d);
   const hide=(B.m.fog||B.m.glare)&&R()<.4;
+  if(!B.pvp&&B.s&&B.s.id==='moon'&&!G.tutK){G.tutK=1;save();await tutor('keep')}
   const r0=await keeperCatch(hs,pg?{...HS[d],pw:.42+(HS[d].pw-.5)*1.56+elAdv(HS[d].el,B.el)*.17}:null,col,hide,pA);
   goal=!r0.save;
   if(!goal){if(!B.reb&&!B.pkOn&&R()<.15){B.reb=1;say(r0.msg+'<br><b>こぼれ球！ もう一回くるぞ！</b>');sfx('whistle');await sleep(1200);try{await shot('E','SHOT','')}finally{B.reb=0}return}await turnover(r0.msg);return}
@@ -2382,6 +2394,11 @@ async function pShotAnim(goal,a,col,g,K1,K,T,kind){
  setBallCol();
 }
 const FINE=()=>{try{return matchMedia('(hover:hover) and (pointer:fine)').matches}catch(e){return false}};
+function tutor(kind){return new Promise(res=>{const r=$('#res');r.classList.add('on');const pc=FINE();
+ const T={shot:['シュートのやり方',pc?'<b>ゴールのねらう所をクリック</b>するとシュート！<br>ボタンを押したままドラッグして弧をえがくと、<b>カーブ</b>がかかる。':'<b>ボールからゴールへ指ですばやくスワイプ</b>するとシュート！<br>速くはらうほど速いボールになる。弧をえがくと<b>カーブ</b>がかかる。','キーパーが体をかたむけている「重心」の<b>逆の隅</b>をねらうと入りやすい。真ん中や、枠の外・ポストぎりぎりには気をつけて。'],
+  keep:['キーパーのやり方','相手がシュートすると、ボールのまわりに<b>輪</b>が出る。<br>輪が<b style="color:#1d8a5a">緑</b>になったら、<b>輪の中を'+(pc?'クリック':'タップ')+'</b>してキャッチ！','早すぎると失敗。ボールはカーブしたり落ちたりするので、よく見て追いかけよう。']}[kind];
+ $('#rBox').innerHTML=`<h2 class="dg" style="color:var(--p)">${T[0]}</h2><p style="font-size:16px;line-height:1.7">${T[1]}</p><p style="font-size:14px">${T[2]}</p><div class="rb" style="margin-top:12px"><button class="btn p" id="tuOk">やってみる！</button></div>`;
+ $('#tuOk').onclick=()=>{r.classList.remove('on');res()}})}
 function swipeShot(keepHS,rd){rd=rd||{kg:0,tell:0};return new Promise(res=>{
  const m=$('#mini');m.className='mini clear';m.style.touchAction='none';m.hidden=false;pv2();
  const pr=(x,y,z)=>{PV.set(x,y,z).project(BR.cam);return[(PV.x+1)*50,(1-PV.y)*50]};
