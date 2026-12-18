@@ -2076,7 +2076,7 @@ const labE=k=>k==='R'?'左に抜く':k==='L'?'右に抜く':lab(k,1);
 
 function startBattle(i){
  const s=ST[i];
- B={st:{burn:0,frz:0,par:0,cnf:0},est:{burn:0,frz:0,par:0},el:s.el,mgL:((ITEMS[G.wear&&G.wear.mgr]||{v:{n:0}}).v.n)||0,lim:40,i,s,rep:REP[s.id],rn:REP[s.id].nm,m:s.m,sk:s.sk,ps:0,es:0,turn:1,poss:'P',zone:1,pSta:G.st.sta,eSta:100+s.lv*3,eMax:100+s.lv*3,pY:0,eY:0,ang:0,shaken:0,poison:0,charge:{},qt:{},jupUsed:0,nova:0,lastEA:null,lastED:null,dirUse:{R:0,L:0,U:0},busy:true,over:false,sudden:false,wind:'R',line:'R',block:null,day:true};
+ B={st:{burn:0,frz:0,par:0,cnf:0},est:{burn:0,frz:0,par:0},el:s.el,mgL:((ITEMS[G.wear&&G.wear.mgr]||{v:{n:0}}).v.n)||0,lim:40,i,s,rep:REP[s.id],rn:REP[s.id].nm,m:s.m,sk:s.sk,ps:0,es:0,turn:1,poss:'P',zone:1,pSta:G.st.sta,eSta:120+s.lv*5,eMax:120+s.lv*5,pY:0,eY:0,ang:0,shaken:0,poison:0,charge:{},qt:{},jupUsed:0,nova:0,lastEA:null,lastED:null,dirUse:{R:0,L:0,U:0},busy:true,over:false,sudden:false,wind:'R',line:'R',block:null,day:true};
  $('#bPn').textContent=`地球代表 ${G.name}（Lv.${G.lv}）`;$('#bEn').textContent=`${s.n}代表 ${B.rn}（Lv.${s.lv}）`;
  if(!battleInit()){toast('この端末では3D表示ができませんでした');return}
  setStage3D(s);SC.pv=true;SC.flash=0;
