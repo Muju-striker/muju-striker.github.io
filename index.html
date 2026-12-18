@@ -1087,7 +1087,7 @@ const stAil=()=>{for(const k in (B&&B.m)||{})if(MAIL[k])return MAIL[k];return B&
 const AILC={burn:'#ff5f3d',frz:'#3dd6ff',par:'#e0a800',cnf:'#9a5cff',ang:'#ff2d55'};
 function ailFX(who,k,txt){try{const c=who==='P'?BR.pc:BR.ec;let x=who==='P'?30:70,y=40;if(c){PV.copy(c.root.position);PV.y+=4.6;PV.project(BR.cam);x=(PV.x+1)/2*100;y=(1-PV.y)/2*100}const d=document.createElement('div');d.className='ailpop';d.style.left=x+'%';d.style.top=y+'%';d.style.setProperty('--ac',AILC[k]);d.innerHTML=`<span class="ic">${AIL[k].i}</span> ${txt}`;$('#pitch').appendChild(d);setTimeout(()=>d.remove(),1750);flash(AILC[k]+'88');if(k!=='frz')shake();sfx('swoosh')}catch(e){}}
 const ailIc=o=>o?Object.keys(AIL).filter(k=>o[k]>0).map(k=>`<i class="ailic" style="--ac:${AILC[k]}">${AIL[k].i}${o[k]}</i>`).join(''):'';
-const LX={orionneb:['regen','curse'],crabpulsar:['pulse','barrier'],pleiades:['regen','pulse'],andromeda:['barrier','curse','regen'],magellan:['pulse','curse','steal'],magnetar:['barrier','pulse','curse'],quasar:['pulse','regen','barrier'],neutron:['barrier','curse','pulse','steal'],darkmatter:['regen','curse','barrier','steal'],attractor:['pulse','regen','curse','steal'],bh:['barrier','pulse','curse','regen','steal']};
+const LX={jupiter:['regen'],saturn:['barrier'],neptune:['pulse'],pluto:['curse'],sun:['steal','regen'],sirius:['barrier'],betel:['pulse','curse'],polaris:['barrier','regen'],scorpius:['curse'],gemini:['steal'],taurus:['regen','pulse'],cancer:['barrier','regen'],leo:['steal','curse'],virgo:['curse','regen'],libra:['pulse','barrier'],sagittarius:['steal','pulse'],capricorn:['barrier','curse'],aquarius:['regen','steal'],pisces:['curse','pulse','barrier'],orionneb:['regen','curse'],crabpulsar:['pulse','barrier'],pleiades:['regen','pulse'],andromeda:['barrier','curse','regen'],magellan:['pulse','curse','steal'],magnetar:['barrier','pulse','curse'],quasar:['pulse','regen','barrier'],neutron:['barrier','curse','pulse','steal'],darkmatter:['regen','curse','barrier','steal'],attractor:['pulse','regen','curse','steal'],bh:['barrier','pulse','curse','regen','steal']};
 const LXD={regen:['♻️再生','毎ターン、相手のスタミナが多めに回復する。'],barrier:['🛡️障壁','1試合に1回、どんなシュートも止める。'],pulse:['🌀重力波','3ターンごとに自分のスタミナ-15＆ステージの状態異常にかかる。'],curse:['☠️呪い','自分の状態異常が5ターン続く。'],steal:['🕳️吸収','相手が必殺技を使うたびに、自分のスタミナを10吸い取る。']};
 const lx=k=>typeof B!=='undefined'&&B&&!B.pvp&&B.s&&(LX[B.s.id]||[]).includes(k);
 function inflict(who,k,n){const o=who==='P'?B.st:B.est;if(!o||o[k]>0)return'';o[k]=n||(who==='P'&&lx('curse')?5:3);ailFX(who,k,(who==='P'?'':'相手が')+AIL[k].n+'になった！');render();return who==='P'?`　${AIL[k].i}${AIL[k].n}になった！`:`　${B.rn}は${AIL[k].i}${AIL[k].n}になった！`}
@@ -2099,7 +2099,7 @@ function chips(){const c=[],ch=(cls,txt,tip,st='')=>c.push(`<span class="chip ${
  ch('el',`${ELS[B.el].i}${ELS[B.el].n}`,`${B.s.n}は${ELS[B.el].i}。相手の必殺技も同じ。🔥は🌿に、🌿は💧に、💧は🔥に強い。有利な技は決まりやすく、不利な技は効きにくい！`,`style="--ec:${ELS[B.el].c}"`);
  ch('t',B.s.tr,`ステージ特性「${B.s.tr}」：${B.s.trd}。${AIL[stAil()].i}${AIL[stAil()].n}にかかりやすい。`);
  ch('s',B.s.skn,`${B.rn}の特殊能力「${B.s.skn}」：${B.s.skd}`);
- if(!B.pvp)for(const k of (LX[B.s.id]||[]))if(!(k==='barrier'&&B.lxB))ch('s',LXD[k][0],`終盤の強敵の特殊能力「${LXD[k][0]}」：${LXD[k][1]}`);
+ if(!B.pvp)for(const k of (LX[B.s.id]||[]))if(!(k==='barrier'&&B.lxB))ch('s',LXD[k][0],`${B.rn}のもうひとつの能力「${LXD[k][0]}」：${LXD[k][1]}`);
  if(B.m.wind)ch('',`風：${B.wind==='R'?'右':'左'}向き`,'風と同じ向きのドリブルは抜けやすく、逆向きだと奪われやすい。');
  if(B.m.lines)ch('',`星の線：${DN[B.line]}`,'光っている方向に抜くと大加速して一気に進める。');
  if(B.block)ch('',`使えない方向：${DN[B.block]}`,'このターンはこの方向のドリブルが使えない。');
