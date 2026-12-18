@@ -1086,7 +1086,7 @@ function hsSnd(x,t,o,big){o=o||{};const kd=o.k||'shot',el=o.el||'fire',R0=NOTE('
 const AIL={burn:{n:'やけど',i:'🔥',d:'毎ターンスタミナが10減る。'},frz:{n:'こおり',i:'🧊',d:'体がこわばって、技のスタミナ消費が1.8倍。相手がこおりだとキーパーの動きもにぶる。'},par:{n:'しびれ',i:'⚡',d:'よく体がしびれて、選んだ技が出せない。'},cnf:{n:'めまい',i:'💫',d:'よく右・左・上の方向が入れかわる。'},ang:{n:'いかり',i:'😡',d:'必殺技のパワーが上がるけど、スタミナ消費が1.3倍。'}};
 const ELAIL={fire:'burn',water:'frz',wood:'par'};
 const MAIL={bounce:'cnf',fog:'cnf',drain:'burn',day:'frz',jup:'par',wall:'ang',swap:'cnf',wind:'cnf',ice:'frz',solar:'burn',stream:'cnf',glare:'ang',nova:'burn',rotate:'cnf',lines:'par',bh:'cnf'};
-const stAil=()=>{for(const k in (B&&B.m)||{})if(MAIL[k])return MAIL[k];return B&&B.el?ELAIL[B.el]:'burn'};
+const stAil=()=>{for(const k in (B&&B.m)||{})if(MAIL[k])return MAIL[k];return B&&B.el?ELAIL[B.el]:'burn'};const ailE=()=>B&&!B.pvp&&B.i<9,ailK=()=>ailE()?stAil():ELAIL[B.el],ailF=()=>ailE()?.35+B.i*.07:1;
 const AILC={burn:'#ff5f3d',frz:'#3dd6ff',par:'#e0a800',cnf:'#9a5cff',ang:'#ff2d55'};
 function ailFX(who,k,txt){try{const c=who==='P'?BR.pc:BR.ec;let x=who==='P'?30:70,y=40;if(c){PV.copy(c.root.position);PV.y+=4.6;PV.project(BR.cam);x=(PV.x+1)/2*100;y=(1-PV.y)/2*100}const d=document.createElement('div');d.className='ailpop';d.style.left=x+'%';d.style.top=y+'%';d.style.setProperty('--ac',AILC[k]);d.innerHTML=`<span class="ic">${AIL[k].i}</span> ${txt}`;$('#pitch').appendChild(d);setTimeout(()=>d.remove(),1750);flash(AILC[k]+'88');if(k!=='frz')shake();sfx('swoosh')}catch(e){}}
 const ailIc=o=>o?Object.keys(AIL).filter(k=>o[k]>0).map(k=>`<i class="ailic" style="--ac:${AILC[k]}">${AIL[k].i}${o[k]}</i>`).join(''):'';
@@ -2184,7 +2184,7 @@ function card(who){if(who==='P'){B.pY++;toast('イエローカード！');if(B.p
 const TAUNT=['へいへい、ビビってる？','こっちだよ〜','遅すぎるよ！','かかってこい！'];
 function taunt(by){bub(by==='P'?'p':'e',TAUNT[Math.floor(R()*4)]);pose(by==='P'?'p':'e','taunt');
  if(by==='P'){if(B.sk==='uranus')return '…でもウラノはまったく動じない';B.ang=Math.min(3,B.ang+(B.sk==='pluto'?2:1));return `${B.rn}が怒った！ 同じ手を出しやすくなるけど、パワーも上がる`}
- if(R()<.5){const t3=inflict('P','ang');if(t3)return `カチンときた！${t3} パワーは上がるけどスタミナを使いやすい`}B.shaken=2;return `${G.name}は動揺した…`}
+ if(R()<.5*ailF()&&(!ailE()||stAil()==='ang')){const t3=inflict('P','ang');if(t3)return `カチンときた！${t3} パワーは上がるけどスタミナを使いやすい`}B.shaken=2;return `${G.name}は動揺した…`}
 
 async function callMgr(){if(B.busy||B.over||B.mgL<=0)return;const MG=ITEMS[G.wear.mgr];if(!MG||!MG.v.rep)return;B.busy=true;render();B.mgL--;
  await cutin2(MG.v.rep,MG.n,MG.coach?'作戦を伝える！':'応援に来たよ！',MG.v.rep.uni[1]);const v=MG.v,before=B.pSta;B.pSta=Math.min(G.st.sta,B.pSta+v.heal);B.mgA=1;let t=`${MG.n}${MG.coach?'の指示で気合い注入！ ':'の差し入れで'}スタミナ回復！ 次のシュートが入りやすくなった！`;
@@ -2219,7 +2219,7 @@ async function act(k){
  // 必殺技カットイン（シュートはシュート処理の中で）
  const pH=HS[k]&&!isShot(k)&&!isShot(a),eH=EHK[em]&&em!=='eHS'&&!isShot(a);
  if(pH){aura('p',HS[k].col);await cutin('P',hsName(k),HS[k].col,k)}
- if(eH){aura('e',B.rep.uni[0]);lxSteal();await cutin('E',eHn(em));if(R()<.75){const t2=inflict('P',ELAIL[B.el]);if(t2)setTimeout(()=>toast(t2.trim()),400)}}
+ if(eH){aura('e',B.rep.uni[0]);lxSteal();await cutin('E',eHn(em));if(R()<.75*ailF()){const t2=inflict('P',ailK());if(t2)setTimeout(()=>toast(t2.trim()),400)}}
  if(pH&&R()<.45){const t2=inflict('E',ELAIL[HS[k].el]);if(t2)setTimeout(()=>toast(t2.trim()),400)}
  if(pH&&eH){$('#gfx').innerHTML='<b>必殺技対決！</b>';await sleep(700);$('#gfx').innerHTML=''}
  await sleep(pH||eH?100:550);
@@ -2330,11 +2330,11 @@ async function shot(side,a,d){
  if(AP){
   const hs=HS[a],pA=hs?pPw(a):a==='LOOP'?.3:.34,col=hs?hs.col:'#ffe36b';
   if(hs){aura('p',col);pose('p','power');await cutin('P',hsName(a),col,a)}
-  let blk=0;if(d==='eHB'){aura('e',B.rep.uni[0]);lxSteal();await cutin('E',eHn('eHB'));if(R()<.65){const t2=inflict('P',ELAIL[B.el]);if(t2)setTimeout(()=>toast(t2.trim()),400)}blk=cl(.5+(ePw('eHB')-pA)*1.3,.1,.9)}else if(d==='SL')blk=.3;
+  let blk=0;if(d==='eHB'){aura('e',B.rep.uni[0]);lxSteal();await cutin('E',eHn('eHB'));if(R()<.65*ailF()){const t2=inflict('P',ailK());if(t2)setTimeout(()=>toast(t2.trim()),400)}blk=cl(.5+(ePw('eHB')-pA)*1.3,.1,.9)}else if(d==='SL')blk=.3;
   if(R()<blk){pose('p','kick');await mvTo({b:{W:SC.e.W-.02,X:SC.e.X,Y:.05}},300);pose('e','kick');await turnover(d==='eHB'?'必殺ブロックでシュートを止められた！':'スライディングでシュートをブロックされた！');return}
   if(B.m.bh&&R()<.25){pose('p','kick');await mvTo({b:{W:.8,X:0,Y:.2}},500);await turnover('ボールが事象の地平線に吸い込まれた…！');return}
   pose('p','power');await Promise.all([mvTo({e:{W:.975,X:0,Y:0,rot:0}},380),setSC(1,450)]);pose('e','');
-  const dif0=DIF(B.i);let keepHS=false;if(!B.pvp&&eHas('eHK')&&B.eSta>=16&&R()<.35){keepHS=true;B.eSta-=16;aura('e',B.rep.uni[0]);lxSteal();await cutin('E',eHn('eHK'));if(R()<.65){const t2=inflict('P',ELAIL[B.el]);if(t2)setTimeout(()=>toast(t2.trim()),400)}}
+  const dif0=DIF(B.i);let keepHS=false;if(!B.pvp&&eHas('eHK')&&B.eSta>=16&&R()<.35){keepHS=true;B.eSta-=16;aura('e',B.rep.uni[0]);lxSteal();await cutin('E',eHn('eHK'));if(R()<.65*ailF()){const t2=inflict('P',ailK());if(t2)setTimeout(()=>toast(t2.trim()),400)}}
   const rd=(()=>{const tru=cl(.72-dif0*.32,.4,.72),kg=R()<.22?0:(R()<.5?-1:1);let tell=kg;if(kg&&R()>tru)tell=-kg;if(!kg)tell=R()<.5?0:(R()<.5?-1:1);const wk=G.cl.sun&&R()<.8?['kn','dr','pw'][Math.floor(R()*3)]:null;if(B.mgA){const m=B.mgA;B.mgA=0;return{kg:kg||1,tell:kg||1,sure:1,mg:m,dif:dif0,weak:wk}}return{kg,tell,dif:dif0,weak:wk}})();
   if(B.pvp){rd.kg=0;rd.tell=0;rd.weak=null}
   SC.e.X=rd.tell*.15;if(BR.ec)BR.ec.tilt=-rd.tell*.35;draw();
@@ -2376,7 +2376,7 @@ async function shot(side,a,d){
   if(!goal){await turnover(why);return}
  }else{
   const hs=a==='eHS',pA=hs?ePw('eHS'):a==='LOOP'?.26:.3,col=hs?B.rep.uni[0]:'#ffe36b';
-  if(hs){aura('e',col);pose('e','power');lxSteal();await cutin('E',eHn('eHS'));if(R()<.65){const t2=inflict('P',ELAIL[B.el]);if(t2)setTimeout(()=>toast(t2.trim()),400)}}
+  if(hs){aura('e',col);pose('e','power');lxSteal();await cutin('E',eHn('eHS'));if(R()<.65*ailF()){const t2=inflict('P',ailK());if(t2)setTimeout(()=>toast(t2.trim()),400)}}
   const pb=HS[d]&&HS[d].k==='block',pg=HS[d]&&HS[d].k==='gk';
   if(pb){await cutin('P',hsName(d),HS[d].col,d);hsFX(d,'start','P')}
   let blk=pb?elR(elK(d),cl(.5+(pPw(d)-pA)*1.3,.1,.92),.74,.13):d==='BODY'?.45:d==='SL'?.3:0;if(B.mgB){B.mgB=0;blk=Math.min(.95,blk+.45)}
@@ -2565,7 +2565,7 @@ function pbSay(t,big){const p=$('#pitch');if(!p||!B)return;let b=$('#pbub');if(!
  const pos=()=>{if(!BR||!BR.bg)return;PV.copy(BR.bg.position);PV.y+=30;PV.project(BR.cam);let x=(PV.x+1)*50,y=(1-PV.y)*50;const vis=PV.z<1&&x>-10&&x<110&&y>-10&&y<110;x=cl(x,30,92);y=cl(y,12,70);b.style.left=x+'%';b.style.top=y+'%';b.style.visibility=vis?'visible':'hidden';if(performance.now()<end&&b.classList.contains('on'))requestAnimationFrame(pos)};pos();
  pbSay.tm=setTimeout(()=>b.classList.remove('on'),big?2600:5200)}
 async function nextTurn(){
- B.turn++;const ev=[];if(lx('regen'))B.eSta=Math.min(B.eMax,B.eSta+10);if(lx('pulse')&&B.turn%3===0){B.pSta=Math.max(0,B.pSta-15);setTimeout(()=>{if(B.over)return;flash('#7a3dff88');shake();toast('🌀重力波！ スタミナ-15');inflict('P',stAil());render()},900)}if(!B.pvp&&B.el&&B.turn>1&&!Object.keys(AIL).some(k=>B.st[k]>0)&&R()<.14+DIF(B.i)*.08){const k=stAil();setTimeout(()=>{if(B.over)return;const t2=inflict('P',k);if(t2)toast(`ステージ「${B.s.tr}」！${t2.trim()}`)},1300)}if(R()<.13&&B.turn>2){B.tu=B.tu||[];let q,g=0;do{q=Math.floor(R()*TRIV.length)}while(B.tu.includes(q)&&++g<20);B.tu.push(q);setTimeout(()=>pbSay(TRIV[q]),900)}
+ B.turn++;const ev=[];if(lx('regen'))B.eSta=Math.min(B.eMax,B.eSta+10);if(lx('pulse')&&B.turn%3===0){B.pSta=Math.max(0,B.pSta-15);setTimeout(()=>{if(B.over)return;flash('#7a3dff88');shake();toast('🌀重力波！ スタミナ-15');inflict('P',stAil());render()},900)}if(!B.pvp&&B.el&&B.turn>1&&!Object.keys(AIL).some(k=>B.st[k]>0)&&R()<(.14+DIF(B.i)*.08)*ailF()){const k=stAil();setTimeout(()=>{if(B.over)return;const t2=inflict('P',k);if(t2)toast(`ステージ「${B.s.tr}」！${t2.trim()}`)},1300)}if(R()<.13&&B.turn>2){B.tu=B.tu||[];let q,g=0;do{q=Math.floor(R()*TRIV.length)}while(B.tu.includes(q)&&++g<20);B.tu.push(q);setTimeout(()=>pbSay(TRIV[q]),900)}
  B.pSta=Math.min(G.st.sta,B.pSta+5);B.eSta=Math.min(B.eMax,B.eSta+5);
  if(B.m.drain){B.pSta-=5;B.eSta-=5}
  if(B.m.day){B.day=Math.floor(B.turn/2)%2===0;if(!B.day){B.pSta-=5;B.eSta-=5}}
