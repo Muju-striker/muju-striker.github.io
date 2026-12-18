@@ -2213,7 +2213,7 @@ async function act(k){
  say(P?`${esc(G.name)}の <b>${mvName('A',k)}</b>！ ── ${B.rn}は <b>${lab(d)}</b>`:`${B.rn}の <b>${labE(a)}</b>！ ── ${esc(G.name)}は <b>${mvName('D',k)}</b>`);
  render();
  // 必殺技カットイン（シュートはシュート処理の中で）
- const pH=HS[k]&&!isShot(k),eH=EHK[em]&&em!=='eHS';
+ const pH=HS[k]&&!isShot(k)&&!isShot(a),eH=EHK[em]&&em!=='eHS'&&!isShot(a);
  if(pH){aura('p',HS[k].col);await cutin('P',hsName(k),HS[k].col,k)}
  if(eH){aura('e',B.rep.uni[0]);lxSteal();await cutin('E',eHn(em));if(R()<.75){const t2=inflict('P',ELAIL[B.el]);if(t2)setTimeout(()=>toast(t2.trim()),400)}}
  if(pH&&R()<.45){const t2=inflict('E',ELAIL[HS[k].el]);if(t2)setTimeout(()=>toast(t2.trim()),400)}
