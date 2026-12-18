@@ -2433,8 +2433,8 @@ function swipeShot(keepHS,rd){rd=rd||{kg:0,tell:0};return new Promise(res=>{
  const showRd=()=>{const t=rd.tell,q=rd.sure?'！':'…？';$('#kread').innerHTML=t?`<b>${t<0?'◀◀ ':''}キーパーが${t<0?'左':'右'}に${rd.sure?'飛んでいる':'重心'}${q}${t>0?' ▶▶':''}</b>`:'<b>キーパーは真ん中でどっしり構えている</b>';$('#kread').className='kread '+(t<0?'l':t>0?'r':'c')};showRd();
  rd.style='n';const SSD={n:'ふつう：ねらった所にそのまま飛ぶ。曲げたいときは弧をえがく',kn:'無回転：ブレてキーパーの反応がかなり遅れる。コースは少しズレる',dr:'ドライブ：高めを狙うと急に落ちて止めにくい。低めだと逆効果',pw:'強打：速くて必殺キーパー技に少し強い。でもコースがかなりズレやすい',oh:'オーバーヘッド：意表をついてキーパーの反応が遅れる。コースはズレやすい',pk:'パネンカ：ふわっとゴール中央へ。キーパーが左右に飛べば決まりやすい。真ん中で待たれたら止められる。同じ試合で使うほど読まれる'};
  m.querySelectorAll('.sst').forEach(b=>{b.onpointerdown=e=>e.stopPropagation();b.onclick=e=>{e.stopPropagation();if(pts||done)return;rd.style=b.dataset.s;m.querySelectorAll('.sst').forEach(x=>x.classList.toggle('on',x===b));$('#sstip').textContent=SSD[rd.style];sfx('tap')}});
- const fb=$('#feint');const fUpd=()=>{fb.disabled=(rd.fz||0)>=2||B.pSta<30;const fs=fb.querySelector('small');if(fs)fs.textContent='スタミナ-'+30};fUpd();if(B.pvp)fb.hidden=true;
- fb.onclick=e=>{e.stopPropagation();if(pts||done||fb.disabled)return;B.pSta-=30;rd.fz=(rd.fz||0)+1;
+ const fb=$('#feint');const fUpd=()=>{fb.disabled=(rd.fz||0)>=2||B.pSta<25;const fs=fb.querySelector('small');if(fs)fs.textContent='スタミナ-'+25};fUpd();if(B.pvp)fb.hidden=true;
+ fb.onclick=e=>{e.stopPropagation();if(pts||done||fb.disabled)return;B.pSta-=25;rd.fz=(rd.fz||0)+1;
   $('#bPs').style.width=cl(B.pSta/G.st.sta*100,0,100)+'%';$('#bPsub').innerHTML=`スタミナ ${Math.round(B.pSta)}`;
   sfx('swoosh');pose('p','kick');setTimeout(()=>pose('p','power'),250);
   rd.kg=R()<.5?-1:1;rd.tell=rd.kg;rd.sure=1;{const r=R();if(FINE()?r<.44:r<.35){rd.kg=0;rd.fk=1}else if(FINE()&&r<.84){rd.kg=-rd.tell;rd.fk=1}}
