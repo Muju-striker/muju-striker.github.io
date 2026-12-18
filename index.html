@@ -1082,6 +1082,8 @@ function hsSnd(x,t,o,big){o=o||{};const kd=o.k||'shot',el=o.el||'fire',R0=NOTE('
  if(big!==false){const en=t+.42;[0,7,12].forEach(q=>nt(en,R0+q-12,.9,.035,el==='wood'?'triangle':'sine'))}}
 const AIL={burn:{n:'やけど',i:'🔥',d:'毎ターンスタミナが10減る。'},frz:{n:'こおり',i:'🧊',d:'体がこわばって、技のスタミナ消費が1.8倍。相手がこおりだとキーパーの動きもにぶる。'},par:{n:'しびれ',i:'⚡',d:'よく体がしびれて、選んだ技が出せない。'},cnf:{n:'めまい',i:'💫',d:'よく右・左・上の方向が入れかわる。'},ang:{n:'いかり',i:'😡',d:'必殺技のパワーが上がるけど、スタミナ消費が1.3倍。'}};
 const ELAIL={fire:'burn',water:'frz',wood:'par'};
+const MAIL={bounce:'cnf',fog:'cnf',drain:'burn',day:'frz',jup:'par',wall:'ang',swap:'cnf',wind:'cnf',ice:'frz',solar:'burn',stream:'cnf',glare:'ang',nova:'burn',rotate:'cnf',lines:'par',bh:'cnf'};
+const stAil=()=>{for(const k in (B&&B.m)||{})if(MAIL[k])return MAIL[k];return B&&B.el?ELAIL[B.el]:'burn'};
 const AILC={burn:'#ff5f3d',frz:'#3dd6ff',par:'#e0a800',cnf:'#9a5cff',ang:'#ff2d55'};
 function ailFX(who,k,txt){try{const c=who==='P'?BR.pc:BR.ec;let x=who==='P'?30:70,y=40;if(c){PV.copy(c.root.position);PV.y+=4.6;PV.project(BR.cam);x=(PV.x+1)/2*100;y=(1-PV.y)/2*100}const d=document.createElement('div');d.className='ailpop';d.style.left=x+'%';d.style.top=y+'%';d.style.setProperty('--ac',AILC[k]);d.innerHTML=`<span class="ic">${AIL[k].i}</span> ${txt}`;$('#pitch').appendChild(d);setTimeout(()=>d.remove(),1750);flash(AILC[k]+'88');if(k!=='frz')shake();sfx('swoosh')}catch(e){}}
 const ailIc=o=>o?Object.keys(AIL).filter(k=>o[k]>0).map(k=>`<i class="ailic" style="--ac:${AILC[k]}">${AIL[k].i}${o[k]}</i>`).join(''):'';
@@ -2092,7 +2094,7 @@ function say(h){$('#msg').innerHTML=h}
 function rollTurn(){const d=['R','L','U'];B.wind=R()<.5?'R':'L';B.line=d[Math.floor(R()*3)];B.block=B.m.rotate?d[Math.floor(R()*3)]:null}
 function chips(){const c=[],ch=(cls,txt,tip,st='')=>c.push(`<span class="chip ${cls}" ${st} data-tip="${esc(tip)}">${txt}</span>`);const DN={R:'右',L:'左',U:'上'};
  ch('el',`${ELS[B.el].i}${ELS[B.el].n}`,`${B.s.n}は${ELS[B.el].i}。相手の必殺技も同じ。🔥は🌿に、🌿は💧に、💧は🔥に強い。有利な技は決まりやすく、不利な技は効きにくい！`,`style="--ec:${ELS[B.el].c}"`);
- ch('t',B.s.tr,`ステージ特性「${B.s.tr}」：${B.s.trd}`);
+ ch('t',B.s.tr,`ステージ特性「${B.s.tr}」：${B.s.trd}。${AIL[stAil()].i}${AIL[stAil()].n}にかかりやすい。`);
  ch('s',B.s.skn,`${B.rn}の特殊能力「${B.s.skn}」：${B.s.skd}`);
  if(B.m.wind)ch('',`風：${B.wind==='R'?'右':'左'}向き`,'風と同じ向きのドリブルは抜けやすく、逆向きだと奪われやすい。');
  if(B.m.lines)ch('',`星の線：${DN[B.line]}`,'光っている方向に抜くと大加速して一気に進める。');
@@ -2437,7 +2439,7 @@ function swipeShot(keepHS,rd){rd=rd||{kg:0,tell:0};return new Promise(res=>{
   if(auto){g={gx:(R()-.5)*.6,gy:.25,gix:0,giy:.3,T:.95}}
   else{const s0=pts[0],e=pts[pts.length-1],len=Math.hypot(e.x-s0.x,e.y-s0.y),dur=Math.max(60,e.t-s0.t);
    if(len<6&&FINE()){const toG0=(x,y)=>[(x-x0)/(x1-x0)*2-1,(y1-y)/(y1-y0)];let[gx,gy]=toG0(e.x,e.y);const jit=(B.shaken?.18:0)+(B.m.glare?.12:0)+.18;gx+=(R()-.5)*jit*2;gy+=(R()-.5)*jit;
-    const v=rd.lock==='pk'?80:50;g={click:1,v,gx,gy,gix:gx,giy:gy,T:cl(1.05-v/420,.36,.95)*cl(1-(G.st.kick-eS('def'))*.006,.95,1.2)}}
+    const v=rd.lock==='pk'?80:50;g={click:1,v,gx,gy,gix:gx,giy:gy,T:(rd.lock==='pk'?cl(1.05-v/420,.36,.95):1.25)*cl(1-(G.st.kick-eS('def'))*.006,.95,1.2)}}
    else if(len<6){$('#swt').textContent='もっと大きくスワイプ！';pts=null;line.setAttribute('points','');return}
    else{
    const hy=y1-(y1-y0)*cl(.15+len/80,.1,1.25);
@@ -2555,7 +2557,7 @@ function pbSay(t,big){const p=$('#pitch');if(!p||!B)return;let b=$('#pbub');if(!
  const pos=()=>{if(!BR||!BR.bg)return;PV.copy(BR.bg.position);PV.y+=30;PV.project(BR.cam);let x=(PV.x+1)*50,y=(1-PV.y)*50;const vis=PV.z<1&&x>-10&&x<110&&y>-10&&y<110;x=cl(x,30,92);y=cl(y,12,70);b.style.left=x+'%';b.style.top=y+'%';b.style.visibility=vis?'visible':'hidden';if(performance.now()<end&&b.classList.contains('on'))requestAnimationFrame(pos)};pos();
  pbSay.tm=setTimeout(()=>b.classList.remove('on'),big?2600:5200)}
 async function nextTurn(){
- B.turn++;const ev=[];if(!B.pvp&&B.el&&B.turn>1&&!Object.keys(AIL).some(k=>B.st[k]>0)&&R()<.14+DIF(B.i)*.08){const k=ELAIL[B.el];setTimeout(()=>{if(B.over)return;const t2=inflict('P',k);if(t2)toast(`${B.rn}の${ELS[B.el].i}オーラ！${t2.trim()}`)},1300)}if(R()<.13&&B.turn>2){B.tu=B.tu||[];let q,g=0;do{q=Math.floor(R()*TRIV.length)}while(B.tu.includes(q)&&++g<20);B.tu.push(q);setTimeout(()=>pbSay(TRIV[q]),900)}
+ B.turn++;const ev=[];if(!B.pvp&&B.el&&B.turn>1&&!Object.keys(AIL).some(k=>B.st[k]>0)&&R()<.14+DIF(B.i)*.08){const k=stAil();setTimeout(()=>{if(B.over)return;const t2=inflict('P',k);if(t2)toast(`ステージ「${B.s.tr}」！${t2.trim()}`)},1300)}if(R()<.13&&B.turn>2){B.tu=B.tu||[];let q,g=0;do{q=Math.floor(R()*TRIV.length)}while(B.tu.includes(q)&&++g<20);B.tu.push(q);setTimeout(()=>pbSay(TRIV[q]),900)}
  B.pSta=Math.min(G.st.sta,B.pSta+5);B.eSta=Math.min(B.eMax,B.eSta+5);
  if(B.m.drain){B.pSta-=5;B.eSta-=5}
  if(B.m.day){B.day=Math.floor(B.turn/2)%2===0;if(!B.day){B.pSta-=5;B.eSta-=5}}
