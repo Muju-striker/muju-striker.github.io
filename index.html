@@ -85,7 +85,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3
 @keyframes ailic{50%{transform:scale(1.45) rotate(-14deg)}}
 .ailic{display:inline-block;margin:0 2px;padding:0 6px;border-radius:999px;background:var(--ac);color:#fff;font-style:normal;font-weight:900;animation:ailb 1s infinite}
 @keyframes ailb{50%{box-shadow:0 0 14px var(--ac);transform:scale(1.15)}}
-.pitch.pa-burn{box-shadow:inset 0 0 70px #ff5f3dcc}.pitch.pa-frz{box-shadow:inset 0 0 70px #3dd6ffcc}.pitch.pa-par{box-shadow:inset 0 0 70px #ffd23fcc}.pitch.pa-cnf{box-shadow:inset 0 0 70px #b77affcc}
+.pitch.pa-burn{box-shadow:inset 0 0 70px #ff5f3dcc}.pitch.pa-frz{box-shadow:inset 0 0 70px #3dd6ffcc}.pitch.pa-par{box-shadow:inset 0 0 70px #ffd23fcc}.pitch.pa-cnf{box-shadow:inset 0 0 70px #b77affcc}.pitch.pa-ang{box-shadow:inset 0 0 70px #ff2d55cc}.side.ea-ang .bar{box-shadow:0 0 14px #ff2d55}
 .side.ea-burn .bar{box-shadow:0 0 14px #ff5f3d}.side.ea-frz .bar{box-shadow:0 0 14px #3dd6ff}.side.ea-par .bar{box-shadow:0 0 14px #ffd23f}.side.ea-cnf .bar{box-shadow:0 0 14px #b77aff}
 .bub3{position:absolute;transform:translate(-50%,-100%);z-index:245;background:#fff;color:var(--d);font:800 14px "M PLUS Rounded 1c";padding:5px 12px;border-radius:14px;white-space:nowrap;animation:pop .25s;box-shadow:0 3px 0 #0005;pointer-events:none}
 .mapv{position:relative;height:max(480px,calc(100vh - 32px));border-radius:24px;overflow:hidden;border:4px solid #fff;box-shadow:0 8px 0 #0005;background:#0d0730;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -1080,9 +1080,9 @@ function hsSnd(x,t,o,big){o=o||{};const kd=o.k||'shot',el=o.el||'fire',R0=NOTE('
  if(el==='fire')for(let i=0;i<3;i++)ns(t+.32+i*.05,'highpass',4500,6500,.03,.035,1);
  else if(el==='water')nt(t+.34,R0+19,.12,.04,'sine',2.2);
  if(big!==false){const en=t+.42;[0,7,12].forEach(q=>nt(en,R0+q-12,.9,.035,el==='wood'?'triangle':'sine'))}}
-const AIL={burn:{n:'やけど',i:'🔥',d:'毎ターンスタミナが10減る。'},frz:{n:'こおり',i:'🧊',d:'体がこわばって、技のスタミナ消費が1.8倍。相手がこおりだとキーパーの動きもにぶる。'},par:{n:'しびれ',i:'⚡',d:'よく体がしびれて、選んだ技が出せない。'},cnf:{n:'めまい',i:'💫',d:'よく右・左・上の方向が入れかわる。'}};
+const AIL={burn:{n:'やけど',i:'🔥',d:'毎ターンスタミナが10減る。'},frz:{n:'こおり',i:'🧊',d:'体がこわばって、技のスタミナ消費が1.8倍。相手がこおりだとキーパーの動きもにぶる。'},par:{n:'しびれ',i:'⚡',d:'よく体がしびれて、選んだ技が出せない。'},cnf:{n:'めまい',i:'💫',d:'よく右・左・上の方向が入れかわる。'},ang:{n:'いかり',i:'😡',d:'必殺技のパワーが上がるけど、スタミナ消費が1.3倍。'}};
 const ELAIL={fire:'burn',water:'frz',wood:'par'};
-const AILC={burn:'#ff5f3d',frz:'#3dd6ff',par:'#e0a800',cnf:'#9a5cff'};
+const AILC={burn:'#ff5f3d',frz:'#3dd6ff',par:'#e0a800',cnf:'#9a5cff',ang:'#ff2d55'};
 function ailFX(who,k,txt){try{const c=who==='P'?BR.pc:BR.ec;let x=who==='P'?30:70,y=40;if(c){PV.copy(c.root.position);PV.y+=4.6;PV.project(BR.cam);x=(PV.x+1)/2*100;y=(1-PV.y)/2*100}const d=document.createElement('div');d.className='ailpop';d.style.left=x+'%';d.style.top=y+'%';d.style.setProperty('--ac',AILC[k]);d.innerHTML=`<span class="ic">${AIL[k].i}</span> ${txt}`;$('#pitch').appendChild(d);setTimeout(()=>d.remove(),1750);flash(AILC[k]+'88');if(k!=='frz')shake();sfx('swoosh')}catch(e){}}
 const ailIc=o=>o?Object.keys(AIL).filter(k=>o[k]>0).map(k=>`<i class="ailic" style="--ac:${AILC[k]}">${AIL[k].i}${o[k]}</i>`).join(''):'';
 function inflict(who,k,n){const o=who==='P'?B.st:B.est;if(!o||o[k]>0)return'';o[k]=n||3;ailFX(who,k,(who==='P'?'':'相手が')+AIL[k].n+'になった！');render();return who==='P'?`　${AIL[k].i}${AIL[k].n}になった！`:`　${B.rn}は${AIL[k].i}${AIL[k].n}になった！`}
@@ -2068,7 +2068,7 @@ const EHK={eHS:'shot',eHD:'drib',eHB:'block',eHK:'gk'};
 const eHas=k=>!B.pvp&&({eHS:1,eHK:4,eHB:7,eHD:10})[k]<=B.s.lv;
 const eHn0=k=>B.pvp?((B.pvOpp&&B.pvOpp.hn)||'必殺技'):k==='eHS'?B.rep.sh:B.rep.m+({eHD:'・ステップ',eHB:'・ウォール',eHK:'・ハンド'})[k];const eHn=k=>{B.lastET=B.el;return eHn0(k)};
 const ePw=k=>B.pvp?((B.pvOpp&&B.pvOpp.pw)||.6):.42+B.s.lv*.011+(k==='eHS'?.04:0);
-const pPw=k=>.42+(HS[k].pw-.5)*1.56+.05*rankH(k)+G.lv*.002+elPw(elK(k));
+const pPw=k=>.42+(HS[k].pw-.5)*1.56+.05*rankH(k)+G.lv*.002+elPw(elK(k))+((typeof B!=='undefined'&&B&&B.st&&B.st.ang>0)?.1:0);
 const elK=k=>(typeof B!=='undefined'&&B&&B.el&&!B.pvp&&HS[k])?elAdv(HS[k].el,B.el):0,elPw=e=>e>0?.12:e<0?-.25:0,elR=(e,v,hi,lo)=>e>0?Math.max(v,hi):e<0?Math.min(v,lo):v;
 const isShot=k=>['SHOT','LOOP','OHK','PNK','eHS'].includes(k)||(HS[k]&&HS[k].k==='shot');
 function lab(k,isA){if(HS[k])return hsName(k);if(EHK[k])return eHn(k);const o=isA?ATK[k]:DEF[k];return Array.isArray(o.n)?o.n[0]:o.n}
@@ -2102,7 +2102,7 @@ function chips(){const c=[],ch=(cls,txt,tip,st='')=>c.push(`<span class="chip ${
  if(B.sk==='vega'&&B.turn>=7)ch('s','七夕パワー全開','7ターン目から相手が大幅パワーアップしている。');
  if(B.sk==='sun')ch('',`フレアまで${3-B.turn%3}ターン`,'3ターンごとにフレアが来てスタミナが減る。');
  if(B.m.nova&&!B.nova)ch('',`爆発まで${Math.max(0,14-B.turn)}ターン`,'14ターン目に大爆発が起きる。');
- if(B.ang)ch('s',`怒り ${'●'.repeat(B.ang)}${'○'.repeat(3-B.ang)}`,'状態異常「怒り」：相手が怒っている。怒るほど同じ手を出しやすく読みやすいけど、力も強くなる。挑発で怒らせるとファウルすることも。ハイドレーションブレークで治る。');
+ if(B.ang)ch('s',`怒り ${'●'.repeat(B.ang)}${'○'.repeat(3-B.ang)}`,'状態異常「😡いかり」：相手が怒っている。怒るほど同じ手を出しやすく読みやすいけど、力も強くなる。挑発で怒らせるとファウルすることも。ハイドレーションブレークで治る。');
  if(B.lastED&&B.poss==='P')ch('',`前回の相手：${lab(B.lastED)}`,'前のターンに相手が選んだ守り。次の読み合いのヒント。');
  if(B.lastEA&&B.poss==='E')ch('',`前回の相手：${labE(B.lastEA)}`,'前のターンに相手が選んだ攻め。次の読み合いのヒント。');
  if(B.poison)ch('s','毒','毒の間は毎ターンスタミナが減る。マネージャーや監督で治せることも。');
@@ -2144,8 +2144,8 @@ function cmdTip(k){const P=B&&B.poss==='P';
 function render(){try{$('#battle').classList.toggle('cauto',!!(B&&B.busy&&!B.over))}catch(e){}
  $('#bSc').textContent=B.ps+' - '+B.es;$('#bTurn').textContent=B.sudden?`延長 残り${Math.max(0,B.sEnd-B.turn+1)}・ゴールで決着`:`ターン ${B.turn} / ${B.lim}`;
  $('#bPs').style.width=cl(B.pSta/G.st.sta*100,0,100)+'%';$('#bEs').style.width=cl(B.eSta/B.eMax*100,0,100)+'%';
- $('#bPsub').innerHTML=`スタミナ ${Math.round(B.pSta)} ${'<i class="yc"></i>'.repeat(B.pY)}${ailIc(B.st)}`;$('#bEsub').innerHTML=`${ailIc(B.est)}${'<i class="yc"></i>'.repeat(B.eY)} スタミナ ${Math.round(B.eSta)}`;
- {const pt=$('#pitch'),es=$('#bEsub').parentNode;for(const k of Object.keys(AIL)){pt.classList.toggle('pa-'+k,!!(B.st&&B.st[k]>0));es.classList.toggle('ea-'+k,!!(B.est&&B.est[k]>0))}}
+ $('#bPsub').innerHTML=`スタミナ ${Math.round(B.pSta)} ${'<i class="yc"></i>'.repeat(B.pY)}${ailIc(B.st)}`;$('#bEsub').innerHTML=`${B.ang?`<i class="ailic" style="--ac:${AILC.ang}">😡${B.ang}</i>`:''}${ailIc(B.est)}${'<i class="yc"></i>'.repeat(B.eY)} スタミナ ${Math.round(B.eSta)}`;
+ {const pt=$('#pitch'),es=$('#bEsub').parentNode;for(const k of Object.keys(AIL)){pt.classList.toggle('pa-'+k,!!(B.st&&B.st[k]>0));es.classList.toggle('ea-'+k,!!(B.est&&B.est[k]>0)||(k==='ang'&&B.ang>0))}if((B.ang||0)>(B._ang||0)&&!B.pvp)setTimeout(()=>ailFX('E','ang','いかり'+'●'.repeat(B.ang)+' パワーアップ！'),200);B._ang=B.ang||0}
  $('#chips').innerHTML=chips();
  const P=B.poss==='P',src=P?ATK:DEF,side=P?'A':'D';let h='',hh='';
  for(const k in HS){const o=HS[k];if(!known(k)||!inDeck(k))continue;if(P&&B.zone===4&&o.k==='drib')continue;if(!P&&B.zone<4&&o.k==='gk')continue;if(P!==(o.k==='shot'||o.k==='drib'))continue;if(o.z&&B.zone<o.z)continue;
@@ -2173,16 +2173,16 @@ function card(who){if(who==='P'){B.pY++;toast('イエローカード！');if(B.p
 const TAUNT=['へいへい、ビビってる？','こっちだよ〜','遅すぎるよ！','かかってこい！'];
 function taunt(by){bub(by==='P'?'p':'e',TAUNT[Math.floor(R()*4)]);pose(by==='P'?'p':'e','taunt');
  if(by==='P'){if(B.sk==='uranus')return '…でもウラノはまったく動じない';B.ang=Math.min(3,B.ang+(B.sk==='pluto'?2:1));return `${B.rn}が怒った！ 同じ手を出しやすくなるけど、パワーも上がる`}
- B.shaken=2;return `${G.name}は動揺した…`}
+ if(R()<.5){const t3=inflict('P','ang');if(t3)return `カチンときた！${t3} パワーは上がるけどスタミナを使いやすい`}B.shaken=2;return `${G.name}は動揺した…`}
 
 async function callMgr(){if(B.busy||B.over||B.mgL<=0)return;const MG=ITEMS[G.wear.mgr];if(!MG||!MG.v.rep)return;B.busy=true;render();B.mgL--;
  await cutin2(MG.v.rep,MG.n,MG.coach?'作戦を伝える！':'応援に来たよ！',MG.v.rep.uni[1]);const v=MG.v,before=B.pSta;B.pSta=Math.min(G.st.sta,B.pSta+v.heal);B.mgA=1;let t=`${MG.n}${MG.coach?'の指示で気合い注入！ ':'の差し入れで'}スタミナ回復！ 次のシュートが入りやすくなった！`;
- if(v.x==='charge'){B.charge.P=1;t+=' 次のシュートが強くなる！'}if(v.x==='cure'){B.poison=0;B.shaken=0;B.st={burn:0,frz:0,par:0,cnf:0};t+=' 状態異常がぜんぶ治った！'}if(v.x==='calm'){B.ang=Math.max(0,B.ang-1);t+=` ${B.rn}の怒りが少し静まった`}
+ if(v.x==='charge'){B.charge.P=1;t+=' 次のシュートが強くなる！'}if(v.x==='cure'){B.poison=0;B.shaken=0;B.st={burn:0,frz:0,par:0,cnf:0,ang:0};t+=' 状態異常がぜんぶ治った！'}if(v.x==='calm'){B.ang=Math.max(0,B.ang-1);t+=` ${B.rn}の怒りが少し静まった`}
  if(v.x==='time'){B.lim+=5;t+=' 試合時間が5ターン延びた！'}if(v.x==='press'){B.eSta=Math.max(0,B.eSta-(v.pw||30));t+=` 気迫で${B.rn}のスタミナ-${v.pw||30}！`}if(v.x==='focus'){B.mgA=2;t=t.replace('次のシュートが入りやすくなった！','次のシュートがかなり入りやすくなった！')}if(v.x==='block'){B.mgB=1;t+=' 次の相手シュートをブロックしやすい！'}if(v.x==='drain'){B.eSta=Math.max(0,B.eSta-20);t+=` 歌声で${B.rn}のスタミナ-20！`}
  aura('p','#6ff0b0');jingle('pass',false);say(t);await sleep(900);aura('p');B.busy=false;render();save()}
 function cutin2(rp,nm,line,col){return new Promise(r=>{const c=$('#cut');c.className='cut';c.innerHTML=`<div class="bg"></div><div class="band" style="--c1:#2a1a5e;--c2:${col}"><div class="lines"></div></div><div class="face">${hum({no:'',...rp},false,false,true)}</div><div class="nm" style="--c2:${col}"><small>${line}</small><b>${nm}</b></div>`;c.hidden=false;flash(col);sfx('cut');setTimeout(()=>{c.hidden=true;r()},1300)})}
 async function special(k){const nm=(ATK[k]||DEF[k]).n,mx=G.st.sta;
- if(k==='NAP'){say('<b>宇宙うたた寝</b>…zzz 無重力でぷかぷか眠った！ スタミナ+60');bub('p','zzz…');aura('p','#b18cff');B.pSta=Math.min(mx,B.pSta+60);B.eSta=Math.min(B.eMax,B.eSta+20);B.st={burn:0,frz:0,par:0,cnf:0};await sleep(1500);aura('p')}
+ if(k==='NAP'){say('<b>宇宙うたた寝</b>…zzz 無重力でぷかぷか眠った！ スタミナ+60');bub('p','zzz…');aura('p','#b18cff');B.pSta=Math.min(mx,B.pSta+60);B.eSta=Math.min(B.eMax,B.eSta+20);B.st={burn:0,frz:0,par:0,cnf:0,ang:0};await sleep(1500);aura('p')}
  else if(k==='SELFIE'){flash('#ffffffcc');sfx('cut');bub('p','はいチーズ！');say('<b>自撮りタイム</b>！ 宇宙人の観客が大盛り上がり！ 次の必殺技のスタミナがタダになった');B.freeHS=1;await sleep(1400)}
  else if(k==='DANCE'){bub('p','ア、ヨイヨイ♪');await sleep(500);bub('e','つ、つい体が…♪');say('<b>宇宙盆踊り</b>！ '+B.rn+'もつられて踊り出した！ 相手スタミナ-25・怒りがリセット');B.eSta=Math.max(0,B.eSta-25);B.ang=0;aura('p','#ffd23f');aura('e','#ffd23f');await sleep(1500);aura('p');aura('e')}
  else if(k==='SPIN'){await mvTo({p:{rot:(SC.p.rot||0)+720}},900);if(R()<.55){bub('e','め、目が回る〜');say('<b>その場で100回転</b>！ 見ていた'+B.rn+'が目を回した！ 相手スタミナ-35');B.eSta=Math.max(0,B.eSta-35)}else{bub('p','うぇ〜…');say('<b>その場で100回転</b>！ …自分が目を回した。スタミナ-15・💫めまい');B.pSta=Math.max(0,B.pSta-15);B.st.cnf=2}await sleep(1300)}
@@ -2192,7 +2192,7 @@ async function act(k){
  if(B.busy||B.over)return;if(HS[k]&&hsLeft(k)<=0){toast('この試合ではもう使えない！');return}if(B.pvp&&!B.pvGo){pvPickCmd(k);return}B.busy=true;sfx('tap');
  if(HS[k]){B.hsU=B.hsU||{};B.hsU[k]=(B.hsU[k]||0)+1}
  if((ATK[k]&&ATK[k].sp)||(DEF[k]&&DEF[k].sp)){B.spU=B.spU||{};if(B.spU[k]){B.busy=false;return}B.spU[k]=1;await special(k);await nextTurn();B.busy=false;if(!B.over){place();render()}save();return}
- if(k==='HYD'){if(B.hyd){B.busy=false;return}B.hyd=1;sfx('whistle');B.pSta=Math.max(B.pSta,Math.round(G.st.sta*2/3));B.eSta=Math.max(B.eSta,Math.round(B.eMax*2/3));B.ang=0;B.poison=0;B.shaken=0;B.st={burn:0,frz:0,par:0,cnf:0};B.est={burn:0,frz:0,par:0};say('ハイドレーションブレーク！ 試合を止めて、ふたりとも水分補給！');aura('p','#3dd6ff');aura('e','#3dd6ff');await sleep(1300);aura('p');aura('e');await nextTurn();B.busy=false;if(!B.over){place();render()}save();return}render();
+ if(k==='HYD'){if(B.hyd){B.busy=false;return}B.hyd=1;sfx('whistle');B.pSta=Math.max(B.pSta,Math.round(G.st.sta*2/3));B.eSta=Math.max(B.eSta,Math.round(B.eMax*2/3));B.ang=0;B.poison=0;B.shaken=0;B.st={burn:0,frz:0,par:0,cnf:0,ang:0};B.est={burn:0,frz:0,par:0};say('ハイドレーションブレーク！ 試合を止めて、ふたりとも水分補給！');aura('p','#3dd6ff');aura('e','#3dd6ff');await sleep(1300);aura('p');aura('e');await nextTurn();B.busy=false;if(!B.over){place();render()}save();return}render();
  const P=B.poss==='P';let a,d;
  if(B.st.par>0&&!HS[k]&&R()<.35){say('⚡しびれて体が動かない…！');ailFX('P','par','しびれて動けない！');await sleep(800);k=P?'TIME':'W'}
  if(B.st.cnf>0&&['R','L','U'].includes(k)&&R()<.5){const nk={R:'L',L:'U',U:'R'}[k];ailFX('P','cnf','目が回る〜！');say('💫めまいで方向をまちがえた！ <b>'+(P?lab(nk,1):lab(nk))+'</b> になった');await sleep(700);k=nk}
@@ -2200,7 +2200,7 @@ async function act(k){
   if(B.dirUse[a]!=null)B.dirUse[a]++;B.lastED=d}
  else{d={R:'L',L:'R'}[k]||k;a=eAtk();if(B.est.par>0&&R()<.45&&!isShot(a)){a='TIME';ailFX('E','par','しびれて動けない！')}B.lastEA=a}
  {const uk=(HS[k]?'H':P?'A':'D')+k,r0=HS[k]?rankH(k):rank(uk);G.uses[uk]=(G.uses[uk]||0)+1;const r1=HS[k]?rankH(k):rank(uk);if(r1>r0)setTimeout(()=>toast(HS[k]?`必殺技が進化！ 「${hsName(k)}」になった！`:`「${mvName(P?'A':'D',k)}」の技Lvが上がった！`),1200)}
- let pc=HS[k]?HS[k].c:(P?ATK:DEF)[k].c;if(HS[k]&&B.freeHS){pc=0;B.freeHS=0}if(B.st.frz>0&&pc>0){pc=Math.round(pc*1.8);ailFX('P','frz','こおり 消費×1.8')}B.pSta=Math.max(0,B.pSta-pc);
+ let pc=HS[k]?HS[k].c:(P?ATK:DEF)[k].c;if(HS[k]&&B.freeHS){pc=0;B.freeHS=0}if(B.st.ang>0&&pc>0)pc=Math.round(pc*1.3);if(B.st.frz>0&&pc>0){pc=Math.round(pc*1.8);ailFX('P','frz','こおり 消費×1.8')}B.pSta=Math.max(0,B.pSta-pc);
  const em=P?d:a;B.eSta=Math.max(0,B.eSta-(EHK[em]?16:isShot(em)?9:5));
  if(HS[k]){const ad=elAdv(HS[k].el,B.el);if(ad)setTimeout(()=>toast(ad>0?`${ELS[HS[k].el].i}効果はバツグン！ 威力アップ`:`${ELS[HS[k].el].i}属性負け… 効きにくい！`),300)}
  say(P?`${esc(G.name)}の <b>${mvName('A',k)}</b>！ ── ${B.rn}は <b>${lab(d)}</b>`:`${B.rn}の <b>${labE(a)}</b>！ ── ${esc(G.name)}は <b>${mvName('D',k)}</b>`);
@@ -2523,7 +2523,7 @@ async function perform(id,W='p'){const O=W==='p'?'e':'p';const it=ITEMS[id]||ITE
  $('#gfx').innerHTML='';pose(W,'');
  if(W!=='p'){await mvTo({[W]:{rot:0,Y:0,X:x0},[O]:{rot:0,Y:.06}},400);SC.cel=0;return}
  B.pSta=Math.min(G.st.sta,B.pSta+heal);let t='テンションが上がってスタミナ回復！';
- {const X=({pf_spin:{cure:1},pf_flip:{edr:15},pf_dance:{shot:1},pf_cool:{blk:1},pf_rocket:{charge:1},pf_star:{coin:50},pf_meteor:{eburn:1},pf_bigbang:{edr:40},pf_slide:{edr:10},pf_heart:{cure:1},pf_robot:{epar:1},pf_moon:{shot:1},pf_clone:{free:1},pf_orbit:{blk:1,coin:30},pf_aurora:{cure:1,efrz:1},pf_nova:{eburn:1,edr:20},pf_crown:{shot:2,coin:100},pf_guts:{}})[id]||{};if(X.cure){B.st={burn:0,frz:0,par:0,cnf:0};B.poison=0;B.shaken=0;t+=' 状態異常が治った！'}if(X.edr){B.eSta=Math.max(0,B.eSta-X.edr);t+=` ${B.rn}のスタミナ-${X.edr}！`}if(X.shot){B.mgA=Math.max(B.mgA||0,X.shot);t+=X.shot>1?' 次のシュートがかなり入りやすい！':' 次のシュートが入りやすい！'}if(X.blk){B.mgB=1;t+=' 次の相手シュートを止めやすい！'}if(X.charge){B.charge.P=1;t+=' 次のシュートが強力に！'}if(X.coin){G.coin=(G.coin||0)+X.coin;t+=` コイン+${X.coin}！`}if(X.free){B.freeHS=1;t+=' 次の必殺技のスタミナがタダ！'}if(X.eburn)t+=inflict('E','burn');if(X.epar)t+=inflict('E','par');if(X.efrz)t+=inflict('E','frz')}
+ {const X=({pf_spin:{cure:1},pf_flip:{edr:15},pf_dance:{shot:1},pf_cool:{blk:1},pf_rocket:{charge:1},pf_star:{coin:50},pf_meteor:{eburn:1},pf_bigbang:{edr:40},pf_slide:{edr:10},pf_heart:{cure:1},pf_robot:{epar:1},pf_moon:{shot:1},pf_clone:{free:1},pf_orbit:{blk:1,coin:30},pf_aurora:{cure:1,efrz:1},pf_nova:{eburn:1,edr:20},pf_crown:{shot:2,coin:100},pf_guts:{}})[id]||{};if(X.cure){B.st={burn:0,frz:0,par:0,cnf:0,ang:0};B.poison=0;B.shaken=0;t+=' 状態異常が治った！'}if(X.edr){B.eSta=Math.max(0,B.eSta-X.edr);t+=` ${B.rn}のスタミナ-${X.edr}！`}if(X.shot){B.mgA=Math.max(B.mgA||0,X.shot);t+=X.shot>1?' 次のシュートがかなり入りやすい！':' 次のシュートが入りやすい！'}if(X.blk){B.mgB=1;t+=' 次の相手シュートを止めやすい！'}if(X.charge){B.charge.P=1;t+=' 次のシュートが強力に！'}if(X.coin){G.coin=(G.coin||0)+X.coin;t+=` コイン+${X.coin}！`}if(X.free){B.freeHS=1;t+=' 次の必殺技のスタミナがタダ！'}if(X.eburn)t+=inflict('E','burn');if(X.epar)t+=inflict('E','par');if(X.efrz)t+=inflict('E','frz')}
  if(ang&&B.sk!=='uranus'){B.ang=Math.min(3,B.ang+ang*(B.sk==='pluto'?2:1));t+=` ${B.rn}が怒った！`}if(calm&&B.ang){B.ang=Math.max(0,B.ang-calm);t+=` ${B.rn}の怒りが静まった`}
  say(it.n+'！ '+t);await mvTo({[W]:{rot:0,Y:0,X:x0},[O]:{rot:0,Y:.06}},400);SC.cel=0}
 function goalChoice(){return new Promise(r=>{const m=$('#mini');m.onpointerdown=m.onpointermove=m.onpointerup=null;m.style.touchAction='';m.className='mini soft';m.hidden=false;pv2();let done=0;const fin=v=>{if(done)return;done=1;m.hidden=true;r(v)};setTimeout(()=>fin(false),7000);const ps=perfSet();m.innerHTML=`<div class="mt">どのパフォーマンスをする？</div><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">${ps.map((k,i)=>`<button class="btn p gcp" data-k="${k}" ${i?'':'id="gcYes"'}>${ITEMS[k].n}<small style="display:block;font-size:10px">${ITEMS[k].v.d}</small></button>`).join('')}<button class="btn w" id="gcNo">すぐ戻る</button></div>`;
@@ -2560,7 +2560,7 @@ async function nextTurn(){
  if(B.m.solar&&B.zone===3){if(B.poss==='P')B.pSta-=8;else B.eSta-=8}
  if(B.poison){B.pSta-=8;B.poison--}
  if(B.st.burn>0){B.pSta-=10;B.st.burn--;setTimeout(()=>ailFX('P','burn','やけど スタミナ-10'),700)}if(B.est.burn>0){B.eSta-=10;B.est.burn--;setTimeout(()=>ailFX('E','burn','やけど スタミナ-10'),1000)}if(B.est.frz>0){B.eSta-=8;B.est.frz--;setTimeout(()=>ailFX('E','frz','こおり スタミナ-8'),1000)}
- ['frz','par','cnf'].forEach(k2=>{if(B.st[k2]>0)B.st[k2]--});if(B.est.par>0)B.est.par--;
+ ['frz','par','cnf','ang'].forEach(k2=>{if(B.st[k2]>0)B.st[k2]--});if(B.est.par>0)B.est.par--;
  if(B.shaken)B.shaken--;
  if(B.sk==='sun'&&B.turn%3===0){B.pSta-=15;ev.push('太陽フレア！ スタミナが減った');flash('#ff8a0099');if(B.poss==='P'&&R()<.3){B.poss='E';B.zone=1;ev.push('ボールが吹き飛ばされた！')}}
  if(B.m.nova&&!B.nova&&B.turn>=14){B.nova=1;B.zone=1;B.pSta-=25;B.eSta-=25;flash('#ffffffcc');shake();ev.push('ベテルギウスが超新星爆発！ フィールドがリセットされた！')}
