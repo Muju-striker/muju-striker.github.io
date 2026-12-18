@@ -1351,7 +1351,7 @@ const mx=x=>x/10,mz=y=>(y-700)/10;
 const RAD={earth:6,moon:3.5,jupiter:7.5,saturn:6,sun:9,bh:6};
 function DIF(i){const g=ST.findIndex(x=>x.id==='gemini');return i<=g?i/(g+1):Math.min(1.45,.94+(i-g)*.013+(ST[i]&&ST[i].t>=8?.12+(i-g-11)*.012:0))}
 function avail(i){const s=ST[i];return s.t<=G.tier&&(i===0||G.cl[ST[i-1].id])}
-function clsAvail(k){return k===G.tier+1&&(k===1||ST.filter(s=>s.t===k-1).every(s=>G.cl[s.id]))}
+function clsAvail(k){return k===G.tier+1&&!!TIERS[k]&&(k===1||ST.filter(s=>s.t===k-1).every(s=>G.cl[s.id]))}
 function objective(){
  if(clsAvail(G.tier+1))return{id:'earth',t:`地球の研究所で授業「${TIERS[G.tier+1].cls}」を受けよう`};
  for(let i=0;i<ST.length;i++)if(avail(i)&&!G.cl[ST[i].id])return{id:ST[i].id,t:`${ST[i].n}代表 ${REP[ST[i].id].nm}に勝とう`};
