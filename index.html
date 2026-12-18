@@ -79,6 +79,14 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3
 .chl{position:absolute;transform:translate(-50%,-50%);font-family:"Dela Gothic One";font-size:clamp(18px,3vw,28px);color:#fff;opacity:.8;white-space:nowrap;text-shadow:0 3px 0 #0006}
 .wl{position:absolute;transform:translate(-50%,-50%);width:180px;font-weight:800;font-size:14px;color:#fff;background:#ff5fa2cc;border-radius:12px;padding:6px 10px;text-align:center}
 .nogl{position:absolute;top:45%;width:100%;text-align:center;font-weight:800}
+.ailpop{position:absolute;z-index:246;pointer-events:none;transform:translate(-50%,-100%);font:900 20px "M PLUS Rounded 1c";color:#fff;padding:6px 14px;border-radius:16px;background:var(--ac);box-shadow:0 0 26px var(--ac),0 0 0 3px #fffa;white-space:nowrap;text-shadow:0 2px 0 #0006;animation:ailp 1.7s ease-out forwards}
+.ailpop .ic{font-size:34px;display:inline-block;vertical-align:middle;animation:ailic .35s ease-in-out 4}
+@keyframes ailp{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}14%{opacity:1;transform:translate(-50%,-100%) scale(1.3)}28%{transform:translate(-50%,-100%) scale(1)}78%{opacity:1}100%{opacity:0;transform:translate(-50%,-175%) scale(1)}}
+@keyframes ailic{50%{transform:scale(1.45) rotate(-14deg)}}
+.ailic{display:inline-block;margin:0 2px;padding:0 6px;border-radius:999px;background:var(--ac);color:#fff;font-style:normal;font-weight:900;animation:ailb 1s infinite}
+@keyframes ailb{50%{box-shadow:0 0 14px var(--ac);transform:scale(1.15)}}
+.pitch.pa-burn{box-shadow:inset 0 0 70px #ff5f3dcc}.pitch.pa-frz{box-shadow:inset 0 0 70px #3dd6ffcc}.pitch.pa-par{box-shadow:inset 0 0 70px #ffd23fcc}.pitch.pa-cnf{box-shadow:inset 0 0 70px #b77affcc}
+.side.ea-burn .bar{box-shadow:0 0 14px #ff5f3d}.side.ea-frz .bar{box-shadow:0 0 14px #3dd6ff}.side.ea-par .bar{box-shadow:0 0 14px #ffd23f}.side.ea-cnf .bar{box-shadow:0 0 14px #b77aff}
 .bub3{position:absolute;transform:translate(-50%,-100%);z-index:245;background:#fff;color:var(--d);font:800 14px "M PLUS Rounded 1c";padding:5px 12px;border-radius:14px;white-space:nowrap;animation:pop .25s;box-shadow:0 3px 0 #0005;pointer-events:none}
 .mapv{position:relative;height:max(480px,calc(100vh - 32px));border-radius:24px;overflow:hidden;border:4px solid #fff;box-shadow:0 8px 0 #0005;background:#0d0730;touch-action:none;user-select:none;-webkit-user-select:none}
 .world{position:absolute;left:0;top:0;width:3700px;height:1400px;transform-origin:0 0;background:radial-gradient(1.5px 1.5px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 140px 90px,#fffc,transparent),radial-gradient(2px 2px at 230px 210px,#ffd23f,transparent),radial-gradient(1px 1px at 60px 250px,#fff,transparent),radial-gradient(1.5px 1.5px at 280px 150px,#3dd6ff,transparent),linear-gradient(90deg,#1a1150,#24166b 40%,#2b1550 70%,#120826);background-size:300px 300px,300px 300px,300px 300px,300px 300px,300px 300px,100% 100%}
@@ -1072,9 +1080,12 @@ function hsSnd(x,t,o,big){o=o||{};const kd=o.k||'shot',el=o.el||'fire',R0=NOTE('
  if(el==='fire')for(let i=0;i<3;i++)ns(t+.32+i*.05,'highpass',4500,6500,.03,.035,1);
  else if(el==='water')nt(t+.34,R0+19,.12,.04,'sine',2.2);
  if(big!==false){const en=t+.42;[0,7,12].forEach(q=>nt(en,R0+q-12,.9,.035,el==='wood'?'triangle':'sine'))}}
-const AIL={burn:{n:'やけど',i:'🔥',d:'毎ターンスタミナが6減る。'},frz:{n:'こおり',i:'🧊',d:'体がこわばって、技のスタミナ消費が1.5倍になる。'},par:{n:'しびれ',i:'⚡',d:'ときどき体がしびれて、選んだ技が出せない。'},cnf:{n:'めまい',i:'💫',d:'ときどき右・左・上の方向が入れかわる。'}};
+const AIL={burn:{n:'やけど',i:'🔥',d:'毎ターンスタミナが10減る。'},frz:{n:'こおり',i:'🧊',d:'体がこわばって、技のスタミナ消費が1.8倍。相手がこおりだとキーパーの動きもにぶる。'},par:{n:'しびれ',i:'⚡',d:'よく体がしびれて、選んだ技が出せない。'},cnf:{n:'めまい',i:'💫',d:'よく右・左・上の方向が入れかわる。'}};
 const ELAIL={fire:'burn',water:'frz',wood:'par'};
-function inflict(who,k,n){const o=who==='P'?B.st:B.est;if(!o||o[k]>0)return'';o[k]=n||3;return who==='P'?`　${AIL[k].i}${AIL[k].n}になった！`:`　${B.rn}は${AIL[k].i}${AIL[k].n}になった！`}
+const AILC={burn:'#ff5f3d',frz:'#3dd6ff',par:'#e0a800',cnf:'#9a5cff'};
+function ailFX(who,k,txt){try{const c=who==='P'?BR.pc:BR.ec;let x=who==='P'?30:70,y=40;if(c){PV.copy(c.root.position);PV.y+=4.6;PV.project(BR.cam);x=(PV.x+1)/2*100;y=(1-PV.y)/2*100}const d=document.createElement('div');d.className='ailpop';d.style.left=x+'%';d.style.top=y+'%';d.style.setProperty('--ac',AILC[k]);d.innerHTML=`<span class="ic">${AIL[k].i}</span> ${txt}`;$('#pitch').appendChild(d);setTimeout(()=>d.remove(),1750);flash(AILC[k]+'88');if(k!=='frz')shake();sfx('swoosh')}catch(e){}}
+const ailIc=o=>o?Object.keys(AIL).filter(k=>o[k]>0).map(k=>`<i class="ailic" style="--ac:${AILC[k]}">${AIL[k].i}${o[k]}</i>`).join(''):'';
+function inflict(who,k,n){const o=who==='P'?B.st:B.est;if(!o||o[k]>0)return'';o[k]=n||3;ailFX(who,k,(who==='P'?'':'相手が')+AIL[k].n+'になった！');render();return who==='P'?`　${AIL[k].i}${AIL[k].n}になった！`:`　${B.rn}は${AIL[k].i}${AIL[k].n}になった！`}
 const SHOUTS=['いいぞー！','ナイスゴール！','もっとこーい！','最高ー！','いけいけー！','すげぇー！','もう一点！','かっこいいー！','うおおおー！','天才かー！','その調子ー！','やったー！'];
 function shout(){try{if(!SND.on||!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(SHOUTS[Math.floor(Math.random()*SHOUTS.length)]);u.lang='ja-JP';const vs=speechSynthesis.getVoices().filter(v=>/ja/i.test(v.lang));if(vs.length)u.voice=vs[Math.floor(Math.random()*vs.length)];u.pitch=.7+Math.random()*1.1;u.rate=1.05+Math.random()*.35;u.volume=.9;speechSynthesis.speak(u)}catch(e){}}
 function crowdStop(){const c=SND.crowd;if(!c)return;SND.crowd=null;clearInterval(c.iv);try{speechSynthesis.cancel()}catch(e){}const x=SND.ctx,t=x.currentTime;c.bus.gain.cancelScheduledValues(t);c.bus.gain.setValueAtTime(c.bus.gain.value,t);c.bus.gain.linearRampToValueAtTime(0,t+.9);if(SND.mg){SND.mg.gain.cancelScheduledValues(t);SND.mg.gain.setValueAtTime(SND.mg.gain.value,t);SND.mg.gain.linearRampToValueAtTime(.42,t+1)}setTimeout(()=>c.srcs.forEach(n=>{try{n.stop()}catch(e){}}),1200)}
@@ -2057,7 +2068,8 @@ const EHK={eHS:'shot',eHD:'drib',eHB:'block',eHK:'gk'};
 const eHas=k=>!B.pvp&&({eHS:1,eHK:4,eHB:7,eHD:10})[k]<=B.s.lv;
 const eHn0=k=>B.pvp?((B.pvOpp&&B.pvOpp.hn)||'必殺技'):k==='eHS'?B.rep.sh:B.rep.m+({eHD:'・ステップ',eHB:'・ウォール',eHK:'・ハンド'})[k];const eHn=k=>{B.lastET=B.el;return eHn0(k)};
 const ePw=k=>B.pvp?((B.pvOpp&&B.pvOpp.pw)||.6):.42+B.s.lv*.011+(k==='eHS'?.04:0);
-const pPw=k=>.42+(HS[k].pw-.5)*1.56+.05*rankH(k)+G.lv*.002+(typeof B!=='undefined'&&B&&B.el?elAdv(HS[k].el,B.el)*.17:0);
+const pPw=k=>.42+(HS[k].pw-.5)*1.56+.05*rankH(k)+G.lv*.002+elPw(elK(k));
+const elK=k=>(typeof B!=='undefined'&&B&&B.el&&!B.pvp&&HS[k])?elAdv(HS[k].el,B.el):0,elPw=e=>e>0?.12:e<0?-.25:0,elR=(e,v,hi,lo)=>e>0?Math.max(v,hi):e<0?Math.min(v,lo):v;
 const isShot=k=>['SHOT','LOOP','OHK','PNK','eHS'].includes(k)||(HS[k]&&HS[k].k==='shot');
 function lab(k,isA){if(HS[k])return hsName(k);if(EHK[k])return eHn(k);const o=isA?ATK[k]:DEF[k];return Array.isArray(o.n)?o.n[0]:o.n}
 const labE=k=>k==='R'?'左に抜く':k==='L'?'右に抜く':lab(k,1);
@@ -2079,7 +2091,7 @@ function startBattle(i){
 function say(h){$('#msg').innerHTML=h}
 function rollTurn(){const d=['R','L','U'];B.wind=R()<.5?'R':'L';B.line=d[Math.floor(R()*3)];B.block=B.m.rotate?d[Math.floor(R()*3)]:null}
 function chips(){const c=[],ch=(cls,txt,tip,st='')=>c.push(`<span class="chip ${cls}" ${st} data-tip="${esc(tip)}">${txt}</span>`);const DN={R:'右',L:'左',U:'上'};
- ch('el',`${ELS[B.el].i}${ELS[B.el].n}`,`${B.s.n}は${ELS[B.el].i}。相手の必殺技も同じ。🔥💧🌿の相性で、必殺技の威力が変わる。`,`style="--ec:${ELS[B.el].c}"`);
+ ch('el',`${ELS[B.el].i}${ELS[B.el].n}`,`${B.s.n}は${ELS[B.el].i}。相手の必殺技も同じ。🔥は🌿に、🌿は💧に、💧は🔥に強い。有利な技は決まりやすく、不利な技は効きにくい！`,`style="--ec:${ELS[B.el].c}"`);
  ch('t',B.s.tr,`ステージ特性「${B.s.tr}」：${B.s.trd}`);
  ch('s',B.s.skn,`${B.rn}の特殊能力「${B.s.skn}」：${B.s.skd}`);
  if(B.m.wind)ch('',`風：${B.wind==='R'?'右':'左'}向き`,'風と同じ向きのドリブルは抜けやすく、逆向きだと奪われやすい。');
@@ -2132,11 +2144,12 @@ function cmdTip(k){const P=B&&B.poss==='P';
 function render(){try{$('#battle').classList.toggle('cauto',!!(B&&B.busy&&!B.over))}catch(e){}
  $('#bSc').textContent=B.ps+' - '+B.es;$('#bTurn').textContent=B.sudden?`延長 残り${Math.max(0,B.sEnd-B.turn+1)}・ゴールで決着`:`ターン ${B.turn} / ${B.lim}`;
  $('#bPs').style.width=cl(B.pSta/G.st.sta*100,0,100)+'%';$('#bEs').style.width=cl(B.eSta/B.eMax*100,0,100)+'%';
- $('#bPsub').innerHTML=`スタミナ ${Math.round(B.pSta)} ${'<i class="yc"></i>'.repeat(B.pY)}`;$('#bEsub').innerHTML=`${'<i class="yc"></i>'.repeat(B.eY)} スタミナ ${Math.round(B.eSta)}`;
+ $('#bPsub').innerHTML=`スタミナ ${Math.round(B.pSta)} ${'<i class="yc"></i>'.repeat(B.pY)}${ailIc(B.st)}`;$('#bEsub').innerHTML=`${ailIc(B.est)}${'<i class="yc"></i>'.repeat(B.eY)} スタミナ ${Math.round(B.eSta)}`;
+ {const pt=$('#pitch'),es=$('#bEsub').parentNode;for(const k of Object.keys(AIL)){pt.classList.toggle('pa-'+k,!!(B.st&&B.st[k]>0));es.classList.toggle('ea-'+k,!!(B.est&&B.est[k]>0))}}
  $('#chips').innerHTML=chips();
  const P=B.poss==='P',src=P?ATK:DEF,side=P?'A':'D';let h='',hh='';
  for(const k in HS){const o=HS[k];if(!known(k)||!inDeck(k))continue;if(P&&B.zone===4&&o.k==='drib')continue;if(!P&&B.zone<4&&o.k==='gk')continue;if(P!==(o.k==='shot'||o.k==='drib'))continue;if(o.z&&B.zone<o.z)continue;
-  hh+=`<button class="cmd hs" style="--a:${o.col};--b:${(HSV[k]||{}).c2||'#fff'}" data-k="${k}" ${B.busy||B.pSta<o.c||hsLeft(k)<=0?'disabled':''}><span class="hsr">${hsIcon(k)}<b>${hsName(k)}</b></span><span class="elrow">${elTag(o.el)}</span><small>${HK[o.k]}・${o.d}・ス${o.c}・残り${hsLeft(k)}</small><i class="c">${HK[o.k]}・ス${o.c}・残り${hsLeft(k)}</i></button>`}
+  hh+=`<button class="cmd hs" style="--a:${o.col};--b:${(HSV[k]||{}).c2||'#fff'}" data-k="${k}" ${B.busy||B.pSta<o.c||hsLeft(k)<=0?'disabled':''}><span class="hsr">${hsIcon(k)}<b>${hsName(k)}</b></span><span class="elrow">${elTag(o.el)}${elK(k)?`<em class="${elK(k)>0?'adv':'dis'}">${elK(k)>0?'◎有利':'✕不利'}</em>`:''}</span><small>${HK[o.k]}・${o.d}・ス${o.c}・残り${hsLeft(k)}</small><i class="c">${HK[o.k]}・ス${o.c}・残り${hsLeft(k)}</i></button>`}
  for(const k in src){const o=src[k];if(!known(k))continue;if(P&&B.zone===4&&o.ty==='dr')continue;if(!P&&(B.zone===4?!['GK','BODY','HYD'].includes(k)&&!o.sp:k==='GK'))continue;if(k==='HYD'&&B.hyd)continue;if(o.sp&&B.spU&&B.spU[k])continue;if(B.pvp&&(o.sp||k==='HYD'))continue;if(P&&k==='TIME'&&B.zone<3)continue;if(k==='OHK'&&!G.cl.aries)continue;if(k==='PNK'&&!G.cl.taurus)continue;if(o.z&&B.zone<o.z)continue;if(B.block===k)continue;
   h+=`<button class="cmd ${o.ty}" data-k="${k}" ${B.busy?'disabled':''}><b>${mvName(side,k)}</b><small>${o.d}・ス${o.c}</small><i class="c">ス${o.c}</i></button>`}
  const MG=ITEMS[G.wear&&G.wear.mgr];const mgb=MG&&MG.v.rep&&B.mgL>0?`<button class="cmd mgb" id="mgBtn" ${B.busy?'disabled':''}><span class="hsr"><span class="mgf">${hum({no:'',...MG.v.rep},false,false,true)}</span><b>${MG.coach?'監督の指示':'マネを呼ぶ'}</b></span><small>${MG.v.d}・残り${B.mgL}回</small><i class="c">回復・残り${B.mgL}</i></button>`:'';
@@ -2181,22 +2194,22 @@ async function act(k){
  if((ATK[k]&&ATK[k].sp)||(DEF[k]&&DEF[k].sp)){B.spU=B.spU||{};if(B.spU[k]){B.busy=false;return}B.spU[k]=1;await special(k);await nextTurn();B.busy=false;if(!B.over){place();render()}save();return}
  if(k==='HYD'){if(B.hyd){B.busy=false;return}B.hyd=1;sfx('whistle');B.pSta=Math.max(B.pSta,Math.round(G.st.sta*2/3));B.eSta=Math.max(B.eSta,Math.round(B.eMax*2/3));B.ang=0;B.poison=0;B.shaken=0;B.st={burn:0,frz:0,par:0,cnf:0};B.est={burn:0,frz:0,par:0};say('ハイドレーションブレーク！ 試合を止めて、ふたりとも水分補給！');aura('p','#3dd6ff');aura('e','#3dd6ff');await sleep(1300);aura('p');aura('e');await nextTurn();B.busy=false;if(!B.over){place();render()}save();return}render();
  const P=B.poss==='P';let a,d;
- if(B.st.par>0&&!HS[k]&&R()<.25){say('⚡しびれて体が動かない…！');await sleep(800);k=P?'TIME':'W'}
- if(B.st.cnf>0&&['R','L','U'].includes(k)&&R()<.35){const nk={R:'L',L:'U',U:'R'}[k];say('💫めまいで方向をまちがえた！ <b>'+(P?lab(nk,1):lab(nk))+'</b> になった');await sleep(700);k=nk}
- if(P){a=k;d=B.pvp?B.pvD:eDef();if(B.est.par>0&&R()<.3){d='W'};if(B.m.swap&&['R','L','U'].includes(a)&&R()<.3){a={R:'U',U:'L',L:'R'}[a];say('横倒しの世界！ 方向が入れ替わって <b>'+lab(a,1)+'</b> になった！');await sleep(800)}
+ if(B.st.par>0&&!HS[k]&&R()<.35){say('⚡しびれて体が動かない…！');ailFX('P','par','しびれて動けない！');await sleep(800);k=P?'TIME':'W'}
+ if(B.st.cnf>0&&['R','L','U'].includes(k)&&R()<.5){const nk={R:'L',L:'U',U:'R'}[k];ailFX('P','cnf','目が回る〜！');say('💫めまいで方向をまちがえた！ <b>'+(P?lab(nk,1):lab(nk))+'</b> になった');await sleep(700);k=nk}
+ if(P){a=k;d=B.pvp?B.pvD:eDef();if(B.est.par>0&&R()<.45){d='W';ailFX('E','par','しびれて動けない！')};if(B.m.swap&&['R','L','U'].includes(a)&&R()<.3){a={R:'U',U:'L',L:'R'}[a];say('横倒しの世界！ 方向が入れ替わって <b>'+lab(a,1)+'</b> になった！');await sleep(800)}
   if(B.dirUse[a]!=null)B.dirUse[a]++;B.lastED=d}
- else{d={R:'L',L:'R'}[k]||k;a=eAtk();if(B.est.par>0&&R()<.3&&!isShot(a))a='TIME';B.lastEA=a}
+ else{d={R:'L',L:'R'}[k]||k;a=eAtk();if(B.est.par>0&&R()<.45&&!isShot(a)){a='TIME';ailFX('E','par','しびれて動けない！')}B.lastEA=a}
  {const uk=(HS[k]?'H':P?'A':'D')+k,r0=HS[k]?rankH(k):rank(uk);G.uses[uk]=(G.uses[uk]||0)+1;const r1=HS[k]?rankH(k):rank(uk);if(r1>r0)setTimeout(()=>toast(HS[k]?`必殺技が進化！ 「${hsName(k)}」になった！`:`「${mvName(P?'A':'D',k)}」の技Lvが上がった！`),1200)}
- let pc=HS[k]?HS[k].c:(P?ATK:DEF)[k].c;if(HS[k]&&B.freeHS){pc=0;B.freeHS=0}if(B.st.frz>0)pc=Math.round(pc*1.5);B.pSta=Math.max(0,B.pSta-pc);
+ let pc=HS[k]?HS[k].c:(P?ATK:DEF)[k].c;if(HS[k]&&B.freeHS){pc=0;B.freeHS=0}if(B.st.frz>0&&pc>0){pc=Math.round(pc*1.8);ailFX('P','frz','こおり 消費×1.8')}B.pSta=Math.max(0,B.pSta-pc);
  const em=P?d:a;B.eSta=Math.max(0,B.eSta-(EHK[em]?16:isShot(em)?9:5));
- if(HS[k]){const ad=elAdv(HS[k].el,B.el);if(ad)setTimeout(()=>toast(ad>0?`${ELS[HS[k].el].i}効果はバツグン！ 威力アップ`:`${ELS[HS[k].el].i}効果はいまひとつ… 威力ダウン`),300)}
+ if(HS[k]){const ad=elAdv(HS[k].el,B.el);if(ad)setTimeout(()=>toast(ad>0?`${ELS[HS[k].el].i}効果はバツグン！ 威力アップ`:`${ELS[HS[k].el].i}属性負け… 効きにくい！`),300)}
  say(P?`${esc(G.name)}の <b>${mvName('A',k)}</b>！ ── ${B.rn}は <b>${lab(d)}</b>`:`${B.rn}の <b>${labE(a)}</b>！ ── ${esc(G.name)}は <b>${mvName('D',k)}</b>`);
  render();
  // 必殺技カットイン（シュートはシュート処理の中で）
  const pH=HS[k]&&!isShot(k),eH=EHK[em]&&em!=='eHS';
  if(pH){aura('p',HS[k].col);await cutin('P',hsName(k),HS[k].col,k)}
  if(eH){aura('e',B.rep.uni[0]);await cutin('E',eHn(em));if(R()<.5){const t2=inflict('P',ELAIL[B.el]);if(t2)setTimeout(()=>toast(t2.trim()),400)}}
- if(pH&&R()<.3){const t2=inflict('E',ELAIL[HS[k].el]);if(t2)setTimeout(()=>toast(t2.trim()),400)}
+ if(pH&&R()<.45){const t2=inflict('E',ELAIL[HS[k].el]);if(t2)setTimeout(()=>toast(t2.trim()),400)}
  if(pH&&eH){$('#gfx').innerHTML='<b>必殺技対決！</b>';await sleep(700);$('#gfx').innerHTML=''}
  await sleep(pH||eH?100:550);
  if(isShot(a))await shot(P?'P':'E',a,d);else await dribble(P?'P':'E',a,d);
@@ -2253,9 +2266,9 @@ async function dribble0(side,a,d){
  const heal=(w,v)=>{if(w==='P')B.pSta=Math.min(G.st.sta,B.pSta+v);else B.eSta=Math.min(B.eMax,B.eSta+v)};
  if(a==='DRINK'){res='stay';heal(side,25);txt=(AP?'':B.rn+'は')+'給水してスタミナ回復！';if(['PR','KZ','SL'].includes(d)&&hit(.4)){res='steal';txt='給水中にボールを奪われた！'}}
  else if(d==='DRINK'&&!aH){heal(AP?'E':'P',25);txt=AP?B.rn+'が給水している間に抜いた！':'給水している間に抜かれた…'}
- else if(aH&&dB){const pa=cl(.5+(pA-pD)*1.4-adj,.1,.9);if(R()<pa){n=HS[a]?HS[a].adv:2;txt='必殺技対決を制した！'}else{res='steal';txt='必殺技対決に敗れた…'}}
- else if(aH){if(R()<cl(pA+.35-adj,.5,.97)){n=HS[a]?HS[a].adv:2;txt='必殺ドリブルで一気に抜き去った！'}else{res='steal';txt='必殺ドリブルを読まれた！'}}
- else if(dB){if(R()<cl(pD+.22+adj,.4,.95)){res='steal';txt='必殺ブロックでボールを奪った！'}else txt='必殺ブロックをかわした！'}
+ else if(aH&&dB){const ea=AP?elK(a):-elK(d),pa=elR(ea,cl(.5+(pA-pD)*1.4-adj,.1,.9),.66,.22);if(R()<pa){n=HS[a]?HS[a].adv:2;txt='必殺技対決を制した！'}else{res='steal';txt='必殺技対決に敗れた…'}}
+ else if(aH){if(R()<elR(AP?elK(a):0,cl(pA+.35-adj,.5,.97),.8,.32)){n=HS[a]?HS[a].adv:2;txt='必殺ドリブルで一気に抜き去った！'}else{res='steal';txt='必殺ドリブルを読まれた！'}}
+ else if(dB){if(R()<elR(AP?0:elK(d),cl(pD+.22+adj,.4,.95),.72,.2)){res='steal';txt='必殺ブロックでボールを奪った！'}else txt='必殺ブロックをかわした！'}
  else if(a==='CHOU'){res='stay';txt=taunt(side);if(B.sk!=='uranus'&&!AP){}else if(B.sk!=='uranus'){B.ang=Math.min(3,B.ang+1);if(R()<.12){txt+='　カッとなった'+B.rn+'が突き飛ばした！ ファウル！';ended=card('E')}}}
  else if(a==='LONG'){if(['W','U'].includes(d)||(dB&&R()<.6)){res='steal';txt='ロングボールを読まれてカットされた！'}else if(R()<.62){n=2;txt='ロングボールが通った！ 一気に前へ'}else{res='steal';txt='ロングボールが流れて奪われた…'}}
  else if(a==='AO'){res='stay';txt=taunt(side);if(['PR','KZ','SL'].includes(d)&&hit(.45)){res='steal';txt+='…が、煽っている隙に奪われた！'}}
@@ -2328,11 +2341,12 @@ async function shot(side,a,d){
   if(sty==='dr'){if(g.gy>.55)reach-=.1;else if(g.gy<.35)reach+=.06}
   if(sty==='pw'&&keepHS)reach-=.07;if(sty==='oh')reach-=.06;if(sty==='pk')reach=rd.kg?reach*.4:reach+.35;
   let wkh=false;if(rd.weak&&sty===rd.weak&&!(sty==='dr'&&g.gy<.45)){reach*=.62;wkh=true}
-  reach*=1-.06*(rd.fz||0);if(rd.mg)reach*=rd.mg===2?.6:.8;
+  reach*=1-(g.click?.02:.06)*(rd.fz||0);if(rd.mg)reach*=rd.mg===2?.6:.8;
   const side=g.gx<-.3?-1:g.gx>.3?1:0,kg=rd.kg;let rdr='';
-  if(kg){if(side===-kg){reach*=rd.fz?(hs?.85:.8):g.click?.75:hs?.6:.52;rdr='win'}else if(side===kg){reach+=.12;rdr='lose'}else reach*=.85}else{if(side===0){reach+=.14;rdr='lose'}}
+  if(kg){if(side===-kg){reach*=rd.fz?(g.click?.92:hs?.85:.8):g.click?.75:hs?.6:.52;rdr='win'}else if(side===kg){reach+=.12;rdr='lose'}else reach*=.85}else{if(side===0){reach+=.14;rdr='lose'}}
   if(g.click)reach*=1.2;
-  reach=cl(reach,.08,.75);
+  const eaS=hs&&B.el&&!B.pvp?elAdv(hs.el,B.el):0;if(B.est&&B.est.frz>0)reach*=.85;if(eaS<0)reach=Math.max(reach*1.4,.6);else if(eaS>0)reach*=.9;
+  reach=cl(reach,.08,eaS<0?.85:.75);
   const t1=T*.45,K={x:kg*.5,y:.35};const step=(tx,ty,budget)=>{const dx=tx-K.x,dy=ty-K.y,d=Math.hypot(dx,dy);if(d>0){const m=Math.min(d,budget)/d;K.x+=dx*m;K.y+=dy*m}};
   const ant=cl(.55+dif*.3,.55,.85),ix=cl(g.gix+(g.gx-g.gix)*ant,-1,1),iy=cl(g.giy+(g.gy-g.giy)*ant,0,1);step(ix,iy,Math.max(0,t1-tr)*spk);const K1={...K};step(cl(g.gx,-1,1),cl(g.gy,0,1),(T-Math.max(t1,tr))*spk*(.9+dif*.3));
   if(sty==='pk'&&kg){K.x=kg*.75;K.y=.3;K1.x=kg*.6}
@@ -2345,7 +2359,7 @@ async function shot(side,a,d){
   if(sty==='pk'&&(g.v||0)>=120){goal=false;K.x=g.gx;K.y=g.gy}else if(sty==='pk'){const ps=kg?cl(.22+dif*.15-(rd.fz?.08:0)+(B.pkN||0)*.18+(keepHS?.25:0),.12,.85):.75;B.pkN=(B.pkN||0)+1;goal=R()>ps;if(!goal&&kg){K.x=g.gx;K.y=g.gy}}
   if(goal&&B.sk==='jupiter'&&!B.jupUsed&&R()<.5){B.jupUsed=1;pose('p','kick');await mvTo({b:{W:.7,X:.4,Y:.3}},500);await turnover('大赤斑の渦にボールが巻き込まれた！');return}
   let stx='';if(!goal&&(sty==='oh'||sty==='pk')&&R()<.35)stx=inflict('P',sty==='oh'?'cnf':'frz');
-  const why0=sty==='pk'&&(g.v||0)>=120?'強く蹴りすぎてパネンカにならなかった！ ゆっくりスワイプしよう':sty==='pk'&&goal?'パネンカ成功！ キーパーは逆に飛んでいた！':sty==='pk'&&!goal?(kg?'パネンカに反応された！ 同じ手は何度も通じない…':'パネンカを読まれた… キーパーは真ん中で待っていた'):goal&&wkh?'弱点を突いた！ キーパーは反応できない！':goal&&rdr==='win'?'読み勝ち！ キーパーの逆を突いた！':!goal&&!hs&&dif>.25&&R()<.5?'ふつうのシュートは読まれやすい… 必殺シュートで勝負だ！':!goal&&rdr==='lose'&&!keepHS?(kg?'コースを読まれていた…！ 次は逆を狙おう':'キーパーは真ん中で待っていた… 隅を狙おう'):goal?(Math.hypot(g.gx-g.gix,g.gy-g.giy)>.35&&Math.hypot(K1.x-g.gx,K1.y-g.gy)>reach?'カーブでキーパーの逆を突いた！':T<.55?'速すぎてキーパーが反応できない！':'コースが完璧！ キーパーの手が届かない'):
+  const why0=sty==='pk'&&(g.v||0)>=120?'強く蹴りすぎてパネンカにならなかった！ ゆっくりスワイプしよう':sty==='pk'&&goal?'パネンカ成功！ キーパーは逆に飛んでいた！':sty==='pk'&&!goal?(kg?'パネンカに反応された！ 同じ手は何度も通じない…':'パネンカを読まれた… キーパーは真ん中で待っていた'):!goal&&eaS<0?'属性で負けている…！ 必殺シュートの力が出しきれない':goal&&eaS>0?'属性で有利！ 効果はバツグン！':goal&&wkh?'弱点を突いた！ キーパーは反応できない！':goal&&rdr==='win'?'読み勝ち！ キーパーの逆を突いた！':!goal&&!hs&&dif>.25&&R()<.5?'ふつうのシュートは読まれやすい… 必殺シュートで勝負だ！':!goal&&rdr==='lose'&&!keepHS?(kg?'コースを読まれていた…！ 次は逆を狙おう':'キーパーは真ん中で待っていた… 隅を狙おう'):goal?(Math.hypot(g.gx-g.gix,g.gy-g.giy)>.35&&Math.hypot(K1.x-g.gx,K1.y-g.gy)>reach?'カーブでキーパーの逆を突いた！':T<.55?'速すぎてキーパーが反応できない！':'コースが完璧！ キーパーの手が届かない'):
    (Math.hypot(g.gx,g.gy-.35)<.45?'正面すぎた… 隅を狙おう':T>.7?'シュートが遅くて追いつかれた… もっと速くはらおう':keepHS?'必殺キャッチで止められた！':'キーパーの手が届いた… カーブで逆を突こう');const why=why0+stx;
   await pShotAnim(goal,a,col,g,K1,K,T);say(why);
   if(!goal){await turnover(why);return}
@@ -2354,7 +2368,7 @@ async function shot(side,a,d){
   if(hs){aura('e',col);pose('e','power');await cutin('E',eHn('eHS'));if(R()<.4){const t2=inflict('P',ELAIL[B.el]);if(t2)setTimeout(()=>toast(t2.trim()),400)}}
   const pb=HS[d]&&HS[d].k==='block',pg=HS[d]&&HS[d].k==='gk';
   if(pb){await cutin('P',hsName(d),HS[d].col,d);hsFX(d,'start','P')}
-  let blk=pb?cl(.5+(pPw(d)-pA)*1.3,.1,.92):d==='BODY'?.45:d==='SL'?.3:0;if(B.mgB){B.mgB=0;blk=Math.min(.95,blk+.45)}
+  let blk=pb?elR(elK(d),cl(.5+(pPw(d)-pA)*1.3,.1,.92),.66,.18):d==='BODY'?.45:d==='SL'?.3:0;if(B.mgB){B.mgB=0;blk=Math.min(.95,blk+.45)}
   if(R()<blk){sfx('save');pose('e','kick');await mvTo({b:{W:SC.p.W+.02,X:SC.p.X,Y:.05}},300);pose('p','kick');await turnover(pb?'必殺ブロックでシュートを止めた！':'シュートをブロックした！');return}
   SC.pv=false;$('#gkf').hidden=false;$('#gkf').classList.remove('flash2');
   await mvTo({cw:0,e:{W:.25,X:0,Y:0},b:{W:.22,X:.02,Y:0}},450);
@@ -2364,7 +2378,7 @@ async function shot(side,a,d){
   if(pg)await cutin('P',hsName(d),HS[d].col,d);
   const hide=(B.m.fog||B.m.glare)&&R()<.4;
   if(!B.pvp&&B.s&&B.s.id==='moon'&&!G.tutK){G.tutK=1;save();await tutor('keep')}
-  const r0=await keeperCatch(hs,pg?{...HS[d],pw:.42+(HS[d].pw-.5)*1.56+elAdv(HS[d].el,B.el)*.17}:null,col,hide,pA);
+  const r0=await keeperCatch(hs,pg?{...HS[d],pw:.42+(HS[d].pw-.5)*1.56+elPw(elK(d))}:null,col,hide,pA);
   goal=!r0.save;
   if(!goal){if(!B.reb&&!B.pkOn&&R()<.15){B.reb=1;say(r0.msg+'<br><b>こぼれ球！ もう一回くるぞ！</b>');sfx('whistle');await sleep(1200);try{await shot('E','SHOT','')}finally{B.reb=0}return}await turnover(r0.msg);return}
   say(r0.msg);
@@ -2411,7 +2425,7 @@ function swipeShot(keepHS,rd){rd=rd||{kg:0,tell:0};return new Promise(res=>{
  fb.onclick=e=>{e.stopPropagation();if(pts||done||fb.disabled)return;B.pSta-=10;rd.fz=(rd.fz||0)+1;
   $('#bPs').style.width=cl(B.pSta/G.st.sta*100,0,100)+'%';$('#bPsub').innerHTML=`スタミナ ${Math.round(B.pSta)}`;
   sfx('swoosh');pose('p','kick');setTimeout(()=>pose('p','power'),250);
-  rd.kg=R()<.5?-1:1;rd.tell=rd.kg;rd.sure=1;if(R()<.35){rd.kg=0;rd.fk=1}
+  rd.kg=R()<.5?-1:1;rd.tell=rd.kg;rd.sure=1;if(R()<(FINE()?.55:.35)){rd.kg=0;rd.fk=1}
   $('#swt').textContent=rd.fz>1?'さらにゆさぶった！ フラフラだ':'フェイント成功！';
   SC.e.X=rd.tell*(.25+.08*rd.fz);if(BR.ec)BR.ec.tilt=-rd.tell*(.5+.15*rd.fz);draw();showRd();fUpd()};
  $('#feint').onpointerdown=e=>e.stopPropagation();
@@ -2421,7 +2435,7 @@ function swipeShot(keepHS,rd){rd=rd||{kg:0,tell:0};return new Promise(res=>{
   if(auto){g={gx:(R()-.5)*.6,gy:.25,gix:0,giy:.3,T:.95}}
   else{const s0=pts[0],e=pts[pts.length-1],len=Math.hypot(e.x-s0.x,e.y-s0.y),dur=Math.max(60,e.t-s0.t);
    if(len<6&&FINE()){const toG0=(x,y)=>[(x-x0)/(x1-x0)*2-1,(y1-y)/(y1-y0)];let[gx,gy]=toG0(e.x,e.y);const jit=(B.shaken?.18:0)+(B.m.glare?.12:0)+.18;gx+=(R()-.5)*jit*2;gy+=(R()-.5)*jit;
-    const v=rd.lock==='pk'?80:160;g={click:1,v,gx,gy,gix:gx,giy:gy,T:cl(1.05-v/420,.36,.95)*cl(1-(G.st.kick-eS('def'))*.006,.8,1.2)}}
+    const v=rd.lock==='pk'?80:115;g={click:1,v,gx,gy,gix:gx,giy:gy,T:cl(1.05-v/420,.36,.95)*cl(1-(G.st.kick-eS('def'))*.006,.8,1.2)}}
    else if(len<6){$('#swt').textContent='もっと大きくスワイプ！';pts=null;line.setAttribute('points','');return}
    else{
    const hy=y1-(y1-y0)*cl(.15+len/80,.1,1.25);
@@ -2545,7 +2559,7 @@ async function nextTurn(){
  if(B.m.day){B.day=Math.floor(B.turn/2)%2===0;if(!B.day){B.pSta-=5;B.eSta-=5}}
  if(B.m.solar&&B.zone===3){if(B.poss==='P')B.pSta-=8;else B.eSta-=8}
  if(B.poison){B.pSta-=8;B.poison--}
- if(B.st.burn>0){B.pSta-=6;B.st.burn--}if(B.est.burn>0){B.eSta-=6;B.est.burn--}if(B.est.frz>0){B.eSta-=4;B.est.frz--}
+ if(B.st.burn>0){B.pSta-=10;B.st.burn--;setTimeout(()=>ailFX('P','burn','やけど スタミナ-10'),700)}if(B.est.burn>0){B.eSta-=10;B.est.burn--;setTimeout(()=>ailFX('E','burn','やけど スタミナ-10'),1000)}if(B.est.frz>0){B.eSta-=8;B.est.frz--;setTimeout(()=>ailFX('E','frz','こおり スタミナ-8'),1000)}
  ['frz','par','cnf'].forEach(k2=>{if(B.st[k2]>0)B.st[k2]--});if(B.est.par>0)B.est.par--;
  if(B.shaken)B.shaken--;
  if(B.sk==='sun'&&B.turn%3===0){B.pSta-=15;ev.push('太陽フレア！ スタミナが減った');flash('#ff8a0099');if(B.poss==='P'&&R()<.3){B.poss='E';B.zone=1;ev.push('ボールが吹き飛ばされた！')}}
