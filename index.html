@@ -2081,7 +2081,7 @@ const labE=k=>k==='R'?'左に抜く':k==='L'?'右に抜く':lab(k,1);
 
 function startBattle(i){
  const s=ST[i];
- B={st:{burn:0,frz:0,par:0,cnf:0},est:{burn:0,frz:0,par:0},el:s.el,mgL:((ITEMS[G.wear&&G.wear.mgr]||{v:{n:0}}).v.n)||0,lim:40,i,s,rep:REP[s.id],rn:REP[s.id].nm,m:s.m,sk:s.sk,ps:0,es:0,turn:1,poss:'P',zone:1,pSta:G.st.sta,eSta:(120+s.lv*5)*(s.t>=8?1.3:1),eMax:(120+s.lv*5)*(s.t>=8?1.3:1),pY:0,eY:0,ang:0,shaken:0,poison:0,charge:{},qt:{},jupUsed:0,nova:0,lastEA:null,lastED:null,dirUse:{R:0,L:0,U:0},busy:true,over:false,sudden:false,wind:'R',line:'R',block:null,day:true};
+ B={st:{burn:0,frz:0,par:0,cnf:0},est:{burn:0,frz:0,par:0},el:s.el,mgL:((ITEMS[G.wear&&G.wear.mgr]||{v:{n:0}}).v.n)||0,lim:40,i,s,rep:REP[s.id],rn:REP[s.id].nm,m:s.m,sk:s.sk,ps:0,es:0,turn:1,poss:'P',zone:1,pSta:G.st.sta,eSta:Math.round((110+s.lv*3.8)*(s.t>=8?1.15:1)),eMax:Math.round((110+s.lv*3.8)*(s.t>=8?1.15:1)),pY:0,eY:0,ang:0,shaken:0,poison:0,charge:{},qt:{},jupUsed:0,nova:0,lastEA:null,lastED:null,dirUse:{R:0,L:0,U:0},busy:true,over:false,sudden:false,wind:'R',line:'R',block:null,day:true};
  $('#bPn').textContent=`地球代表 ${G.name}（Lv.${G.lv}）`;$('#bEn').textContent=`${s.n}代表 ${B.rn}（Lv.${s.lv}）`;
  if(!battleInit()){toast('この端末では3D表示ができませんでした');return}
  setStage3D(s);SC.pv=true;SC.flash=0;
@@ -2561,7 +2561,7 @@ function pbSay(t,big){const p=$('#pitch');if(!p||!B)return;let b=$('#pbub');if(!
  const pos=()=>{if(!BR||!BR.bg)return;PV.copy(BR.bg.position);PV.y+=30;PV.project(BR.cam);let x=(PV.x+1)*50,y=(1-PV.y)*50;const vis=PV.z<1&&x>-10&&x<110&&y>-10&&y<110;x=cl(x,30,92);y=cl(y,12,70);b.style.left=x+'%';b.style.top=y+'%';b.style.visibility=vis?'visible':'hidden';if(performance.now()<end&&b.classList.contains('on'))requestAnimationFrame(pos)};pos();
  pbSay.tm=setTimeout(()=>b.classList.remove('on'),big?2600:5200)}
 async function nextTurn(){
- B.turn++;const ev=[];if(lx('regen'))B.eSta=Math.min(B.eMax,B.eSta+12);if(lx('pulse')&&B.turn%3===0){B.pSta=Math.max(0,B.pSta-15);setTimeout(()=>{if(B.over)return;flash('#7a3dff88');shake();toast('🌀重力波！ スタミナ-15');inflict('P',stAil());render()},900)}if(!B.pvp&&B.el&&B.turn>1&&!Object.keys(AIL).some(k=>B.st[k]>0)&&R()<.14+DIF(B.i)*.08){const k=stAil();setTimeout(()=>{if(B.over)return;const t2=inflict('P',k);if(t2)toast(`ステージ「${B.s.tr}」！${t2.trim()}`)},1300)}if(R()<.13&&B.turn>2){B.tu=B.tu||[];let q,g=0;do{q=Math.floor(R()*TRIV.length)}while(B.tu.includes(q)&&++g<20);B.tu.push(q);setTimeout(()=>pbSay(TRIV[q]),900)}
+ B.turn++;const ev=[];if(lx('regen'))B.eSta=Math.min(B.eMax,B.eSta+7);if(lx('pulse')&&B.turn%3===0){B.pSta=Math.max(0,B.pSta-15);setTimeout(()=>{if(B.over)return;flash('#7a3dff88');shake();toast('🌀重力波！ スタミナ-15');inflict('P',stAil());render()},900)}if(!B.pvp&&B.el&&B.turn>1&&!Object.keys(AIL).some(k=>B.st[k]>0)&&R()<.14+DIF(B.i)*.08){const k=stAil();setTimeout(()=>{if(B.over)return;const t2=inflict('P',k);if(t2)toast(`ステージ「${B.s.tr}」！${t2.trim()}`)},1300)}if(R()<.13&&B.turn>2){B.tu=B.tu||[];let q,g=0;do{q=Math.floor(R()*TRIV.length)}while(B.tu.includes(q)&&++g<20);B.tu.push(q);setTimeout(()=>pbSay(TRIV[q]),900)}
  B.pSta=Math.min(G.st.sta,B.pSta+5);B.eSta=Math.min(B.eMax,B.eSta+5);
  if(B.m.drain){B.pSta-=5;B.eSta-=5}
  if(B.m.day){B.day=Math.floor(B.turn/2)%2===0;if(!B.day){B.pSta-=5;B.eSta-=5}}
