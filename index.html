@@ -532,6 +532,8 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3
 <script src="fbconfig.js?v=3"></script>
 <script src="fbroom.js?v=3"></script>
 <script>
+window.__errShow=m=>{try{let d=document.getElementById('errbar');if(!d){d=document.createElement('div');d.id='errbar';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#c62828;color:#fff;font:700 13px sans-serif;padding:8px 12px;border-radius:10px;white-space:pre-wrap;pointer-events:none';document.body.appendChild(d)}d.textContent='エラー（このスクショを送ってね）：'+m;clearTimeout(window.__errT);window.__errT=setTimeout(()=>d.remove(),15000)}catch(_){}};
+addEventListener('error',e=>window.__errShow((e.message||'')+' @'+(e.lineno||'')+':'+(e.colno||'')));
 {
 const $=s=>document.querySelector(s),R=Math.random,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),sleep=ms=>new Promise(r=>setTimeout(r,ms)),lerp=(a,b,t)=>a+(b-a)*t;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1141,8 +1143,8 @@ window.__pf=id=>perform(id);window.__kcatch=h=>{keeperCatch(!!h,null,"#ffe36b",f
 /* ===== タイトル ===== */
 $('#hero').innerHTML=[[ST[0],2,8,20],[ST[5],70,0,26],[ST[9],78,54,22],[ST[15],6,58,20]].map(([s,x,y,w],i)=>`<div style="left:${x}%;top:${y}%;width:${w}%;aspect-ratio:1;animation-delay:-${i*.6}s">${art(s,i===2)}</div>`).join('')+`<div style="left:32%;top:0;width:36%;height:100%;animation-duration:3.4s">${hum({skin:'#ffd9b8',hair:'#2b1d16',hs:'spiky',uni:['#2f7bff','#1fbf72'],eye:'#5a3a22',acc:''},false)}</div><div style="left:60%;top:74%;width:9%;aspect-ratio:1"><div class="ball" style="position:static;width:100%;transform:none"><div></div></div></div>`;
 let sv=loadSave();if(sv){$('#nm').value=sv.name}
-$('#bCont').onclick=async()=>{if(!sv)return;try{G=fixG(sv);if(!G.gender){G.gender=await askGender();G.wear.hair=HB(G.gender)}save();renderMap();show('map')}catch(e){const m='読み込みエラー：'+(e&&e.message||e);cloudMsg(m);toast(m);try{show('map')}catch(_){}}};
-addEventListener('error',e=>{try{const m='エラー：'+(e.message||'')+' ('+String(e.lineno||'')+')';cloudMsg(m);toast(m)}catch(_){}});addEventListener('unhandledrejection',e=>{try{cloudMsg('エラー：'+(e.reason&&e.reason.message||e.reason||''))}catch(_){}});
+$('#bCont').onclick=async()=>{if(!sv)return;try{G=fixG(sv);if(!G.gender){G.gender=await askGender();G.wear.hair=HB(G.gender)}save();renderMap();show('map')}catch(e){const m='読み込みエラー：'+(e&&e.message||e);cloudMsg(m);window.__errShow(m+' '+String(e&&e.stack||'').split('\n').slice(0,2).join(' '));try{show('map')}catch(_){}}};
+
 function cloudMsg(t){$('#cloud').textContent=t}
 cloudMsg('セーブデータを確認中…');
 function cloudSeen(c){if(!c||!c.st)return;if(!G){if(!sv||(c.savedAt||0)>(sv.savedAt||0)){sv=c;$('#nm').value=c.name}contBtn()}}
