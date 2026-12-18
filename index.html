@@ -2435,7 +2435,7 @@ function swipeShot(keepHS,rd){rd=rd||{kg:0,tell:0};return new Promise(res=>{
   if(auto){g={gx:(R()-.5)*.6,gy:.25,gix:0,giy:.3,T:.95}}
   else{const s0=pts[0],e=pts[pts.length-1],len=Math.hypot(e.x-s0.x,e.y-s0.y),dur=Math.max(60,e.t-s0.t);
    if(len<6&&FINE()){const toG0=(x,y)=>[(x-x0)/(x1-x0)*2-1,(y1-y)/(y1-y0)];let[gx,gy]=toG0(e.x,e.y);const jit=(B.shaken?.18:0)+(B.m.glare?.12:0)+.18;gx+=(R()-.5)*jit*2;gy+=(R()-.5)*jit;
-    const v=rd.lock==='pk'?80:115;g={click:1,v,gx,gy,gix:gx,giy:gy,T:cl(1.05-v/420,.36,.95)*cl(1-(G.st.kick-eS('def'))*.006,.8,1.2)}}
+    const v=rd.lock==='pk'?80:115;g={click:1,v,gx,gy,gix:gx,giy:gy,T:cl(1.05-v/420,.36,.95)*cl(1-(G.st.kick-eS('def'))*.006,.95,1.2)}}
    else if(len<6){$('#swt').textContent='もっと大きくスワイプ！';pts=null;line.setAttribute('points','');return}
    else{
    const hy=y1-(y1-y0)*cl(.15+len/80,.1,1.25);
